@@ -4,6 +4,7 @@
 #include "../COMMON/include/cmn.hpp"
 #include "../COMMON/include/transform.hpp"
 #include "../COMMON/include/earth.hpp"
+#include "../COMMON/include/conversions.hpp"
 #include "../IMU/IMU.h"
 #include "../GPS/GPS.h"
 
@@ -54,6 +55,9 @@ public:
 
 private:
     CMN C;
+    common::Transform T;
+    common::Conversions V;
+    common::Earth E;
 
     CMN::matrix _ned2ecefMatrix;
     CMN::matrix _ned2bodyMatrix;

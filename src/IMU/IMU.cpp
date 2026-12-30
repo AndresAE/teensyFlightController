@@ -1,7 +1,25 @@
 #include "IMU.h"
 
+namespace
+{
+  void configureLowPass(Filter &filter, double cutoff_Hz, double initialValue)
+  {
+    const double cutoff_radps =
+        2.0 * common::Conversions::_PI * cutoff_Hz;
+    filter.num[0] = cutoff_radps;
+    filter.den[0] = cutoff_radps;
+    filter.den[1] = 1.0;
+    filter.init();
+    filter.resetHist(initialValue);
+  }
+
+}
+
 IMU::IMU(int sampleRate_Hz, double yaw0_d)
-    : sampleRate_Hz(sampleRate_Hz), yaw0_d(yaw0_d), imuParams(cfg.getImuParams())
+    : sampleRate_Hz(sampleRate_Hz), yaw0_d(yaw0_d),
+      imuParams(cfg.getImuParams()),
+      _filterAx(sampleRate_Hz), _filterAy(sampleRate_Hz), _filterAz(sampleRate_Hz),
+      _filterGx(sampleRate_Hz), _filterGy(sampleRate_Hz), _filterGz(sampleRate_Hz)
 {
   dt_s = 1 / static_cast<double>(sampleRate_Hz);
 }
@@ -13,17 +31,18 @@ void IMU::begin()
   writeRegister(BNO055_PWR_MODE, 0x00); // Normal power
   writeRegister(BNO055_PAGE_ID, 0x00);  // Page 0
   writeRegister(BNO055_OPR_MODE, 0x08); // IMUPLUS mode
-  _alphaAx = C.calcAlpha(imuParams.cutoffAx_Hz, dt_s);
-  _alphaAy = C.calcAlpha(imuParams.cutoffAy_Hz, dt_s);
-  _alphaAz = C.calcAlpha(imuParams.cutoffAz_Hz, dt_s);
-  _alphaGx = C.calcAlpha(imuParams.cutoffGx_Hz, dt_s);
-  _alphaGy = C.calcAlpha(imuParams.cutoffGy_Hz, dt_s);
-  _alphaGz = C.calcAlpha(imuParams.cutoffGz_Hz, dt_s);
+  configureLowPass(_filterAx, imuParams.cutoffAx_Hz, 0.0);
+  configureLowPass(_filterAy, imuParams.cutoffAy_Hz, 0.0);
+  configureLowPass(_filterAz, imuParams.cutoffAz_Hz, 0.0);
+  configureLowPass(_filterGx, imuParams.cutoffGx_Hz, 0.0);
+  configureLowPass(_filterGy, imuParams.cutoffGy_Hz, 0.0);
+  configureLowPass(_filterGz, imuParams.cutoffGz_Hz, 0.0);
 
   initializeRotMatrix();
 
   delay(imuParams.boot_time_ms);
-  _accelMagnitudeScaling = imuParams.accel_LSB * C.M2FT;
+  _accelMagnitudeScaling =
+      imuParams.accel_LSB * V.m2ft(1.0);
 
   // initialize
   for (int ii = 0; ii < imuParams.nInit; ii++)
@@ -39,12 +58,20 @@ void IMU::begin()
     _gyroZ_offsetSum_dps += m_StatesRaw.angularRateZ_dps;
 
     // roll and angle
-    _tmpPitch_d = asin(m_StatesRaw.specificForceX_fps2 / C.GRAVITY_fps2) * C.RAD2DEG;
+    _tmpPitch_d = V.rad2deg(C.asin(C.clamp(
+        m_StatesRaw.specificForceX_fps2 / common::Earth::GRAVITY_fps2,
+        -1.0, 1.0)));
     m_Euler.pitch_d += _tmpPitch_d;
-    m_Euler.roll_d += asin(-m_StatesRaw.specificForceY_fps2 / (C.GRAVITY_fps2 * cos(_tmpPitch_d * C.DEG2RAD))) * C.RAD2DEG;
+    const double pitchCosine = C.cos(V.deg2rad(_tmpPitch_d));
+    m_Euler.roll_d += V.rad2deg(C.asin(C.clamp(
+        -m_StatesRaw.specificForceY_fps2 /
+            (common::Earth::GRAVITY_fps2 * pitchCosine),
+        -1.0, 1.0)));
 
     // acceleration magnitude scaling
-    _accelMagnitudeScalingSum += C.GRAVITY_fps2 / C.norm(m_StatesRaw.specificForceX_fps2, m_StatesRaw.specificForceY_fps2, m_StatesRaw.specificForceZ_fps2);
+    _accelMagnitudeScalingSum += common::Earth::GRAVITY_fps2 / C.norm(
+        m_StatesRaw.specificForceX_fps2, m_StatesRaw.specificForceY_fps2,
+        m_StatesRaw.specificForceZ_fps2);
   };
 
   m_Euler.pitch_d = m_Euler.pitch_d / static_cast<double>(imuParams.nInit);
@@ -52,10 +79,16 @@ void IMU::begin()
   _gyroX_offset_dps = -_gyroX_offsetSum_dps / static_cast<double>(imuParams.nInit);
   _gyroY_offset_dps = -_gyroY_offsetSum_dps / static_cast<double>(imuParams.nInit);
   _gyroZ_offset_dps = -_gyroZ_offsetSum_dps / static_cast<double>(imuParams.nInit);
-  _accelMagnitudeScaling = imuParams.accel_LSB * C.M2FT * _accelMagnitudeScalingSum / static_cast<double>(imuParams.nInit);
+  _accelMagnitudeScaling = imuParams.accel_LSB *
+                           V.m2ft(1.0) *
+                           _accelMagnitudeScalingSum /
+                           static_cast<double>(imuParams.nInit);
   _axPrev_fps2 = _accelMagnitudeScaling * _axPrev_fps2 / static_cast<double>(imuParams.nInit);
   _ayPrev_fps2 = _accelMagnitudeScaling * _ayPrev_fps2 / static_cast<double>(imuParams.nInit);
   _azPrev_fps2 = _accelMagnitudeScaling * _azPrev_fps2 / static_cast<double>(imuParams.nInit);
+  _filterAx.resetHist(_axPrev_fps2);
+  _filterAy.resetHist(_ayPrev_fps2);
+  _filterAz.resetHist(_azPrev_fps2);
   m_States = m_StatesRaw;
   m_IMU = {m_States, m_Euler};
 }
@@ -65,39 +98,39 @@ void IMU::step()
   processStatesRaw();
 
   // filtering
-  m_States.angularRateX_dps = C.lowPassFilter(m_StatesRaw.angularRateX_dps, _gxPrev_dps, _alphaGx);
-  m_States.angularRateY_dps = C.lowPassFilter(m_StatesRaw.angularRateY_dps, _gyPrev_dps, _alphaGy);
-  m_States.angularRateZ_dps = C.lowPassFilter(m_StatesRaw.angularRateZ_dps, _gzPrev_dps, _alphaGz);
-  m_States.specificForceX_fps2 = C.lowPassFilter(m_StatesRaw.specificForceX_fps2, _axPrev_fps2, _alphaAx);
-  m_States.specificForceY_fps2 = C.lowPassFilter(m_StatesRaw.specificForceY_fps2, _ayPrev_fps2, _alphaAy);
-  m_States.specificForceZ_fps2 = C.lowPassFilter(m_StatesRaw.specificForceZ_fps2, _azPrev_fps2, _alphaAz);
+  m_States.angularRateX_dps = _filterGx.step(m_StatesRaw.angularRateX_dps);
+  m_States.angularRateY_dps = _filterGy.step(m_StatesRaw.angularRateY_dps);
+  m_States.angularRateZ_dps = _filterGz.step(m_StatesRaw.angularRateZ_dps);
+  m_States.specificForceX_fps2 = _filterAx.step(m_StatesRaw.specificForceX_fps2);
+  m_States.specificForceY_fps2 = _filterAy.step(m_StatesRaw.specificForceY_fps2);
+  m_States.specificForceZ_fps2 = _filterAz.step(m_StatesRaw.specificForceZ_fps2);
 
   // euler angle integration
   // precompute trig to avoid repeated calls
-  _roll_r = C.DEG2RAD * m_Euler.roll_d;
-  _pitch_r = C.DEG2RAD * m_Euler.pitch_d;
-  _sinR = sin(_roll_r);
-  _cosR = cos(_roll_r);
-  _cosP = cos(_pitch_r);
-  _tanP = tan(_pitch_r);
+  _roll_r = V.deg2rad(m_Euler.roll_d);
+  _pitch_r = V.deg2rad(m_Euler.pitch_d);
+  _sinR = C.sin(_roll_r);
+  _cosR = C.cos(_roll_r);
+  _cosP = C.cos(_pitch_r);
+  _tanP = C.tan(_pitch_r);
   _secP = (_cosP == 0.0) ? 0.0 : 1.0 / _cosP;
 
   m_eulerRate.phiDot_dps = m_States.angularRateX_dps + _sinR * _tanP * m_States.angularRateY_dps + _cosR * _tanP * m_States.angularRateZ_dps;
   m_eulerRate.thetaDot_dps = _cosR * m_States.angularRateY_dps - _sinR * m_States.angularRateZ_dps;
   m_eulerRate.psiDot_dps = (_sinR * _secP) * m_States.angularRateY_dps + (_cosR * _secP) * m_States.angularRateZ_dps;
-  m_Euler.roll_d = C.tustinIntegral(m_eulerRate.phiDot_dps, m_eulerRatePrev.phiDot_dps, m_Euler.roll_d, dt_s);
-  m_Euler.pitch_d = C.tustinIntegral(m_eulerRate.thetaDot_dps, m_eulerRatePrev.thetaDot_dps, m_Euler.pitch_d, dt_s);
-  m_Euler.yaw_d = C.tustinIntegral(m_eulerRate.psiDot_dps, m_eulerRatePrev.psiDot_dps, m_Euler.yaw_d, dt_s);
+  m_Euler.roll_d = C.tustinIntegral(m_eulerRate.phiDot_dps,
+                                    m_eulerRatePrev.phiDot_dps,
+                                    m_Euler.roll_d, dt_s);
+  m_Euler.pitch_d = C.tustinIntegral(m_eulerRate.thetaDot_dps,
+                                     m_eulerRatePrev.thetaDot_dps,
+                                     m_Euler.pitch_d, dt_s);
+  m_Euler.yaw_d = C.tustinIntegral(m_eulerRate.psiDot_dps,
+                                   m_eulerRatePrev.psiDot_dps,
+                                   m_Euler.yaw_d, dt_s);
   m_eulerRatePrev = m_eulerRate;
 
   m_IMU = {m_States, m_Euler};
 
-  _axPrev_fps2 = m_States.specificForceX_fps2;
-  _ayPrev_fps2 = m_States.specificForceY_fps2;
-  _azPrev_fps2 = m_States.specificForceZ_fps2;
-  _gxPrev_dps = m_States.angularRateX_dps;
-  _gyPrev_dps = m_States.angularRateY_dps;
-  _gzPrev_dps = m_States.angularRateZ_dps;
 }
 
 void IMU::processStatesRaw()
@@ -137,12 +170,12 @@ void IMU::rotateRaw()
 
 void IMU::initializeRotMatrix()
 {
-  _cX = cos(imuParams.xRot_d * C.DEG2RAD);
-  _sX = sin(imuParams.xRot_d * C.DEG2RAD);
-  _cY = cos(imuParams.yRot_d * C.DEG2RAD);
-  _sY = sin(imuParams.yRot_d * C.DEG2RAD);
-  _cZ = cos(imuParams.zRot_d * C.DEG2RAD);
-  _sZ = sin(imuParams.zRot_d * C.DEG2RAD);
+  _cX = C.cos(V.deg2rad(imuParams.xRot_d));
+  _sX = C.sin(V.deg2rad(imuParams.xRot_d));
+  _cY = C.cos(V.deg2rad(imuParams.yRot_d));
+  _sY = C.sin(V.deg2rad(imuParams.yRot_d));
+  _cZ = C.cos(V.deg2rad(imuParams.zRot_d));
+  _sZ = C.sin(V.deg2rad(imuParams.zRot_d));
 }
 
 void IMU::writeRegister(uint8_t reg, uint8_t value)

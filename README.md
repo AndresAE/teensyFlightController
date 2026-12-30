@@ -47,6 +47,4 @@
 - [x] interpolation mapping
 - [ ] test defelctions
 - [ ] quaternion attitude propagation (variant)
-- [ ] higher order low pass filter
-- [ ] remove cstdint
-- [ ] remove Servo
+- [x] higher order low pass filter

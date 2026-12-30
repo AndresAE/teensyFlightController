@@ -2,9 +2,6 @@
 #define GDC_H
 
 #include <Arduino.h>
-#include "../COMMON/include/cmn.hpp"
-#include "../COMMON/include/transform.hpp"
-#include "../COMMON/include/earth.hpp"
 #include "../TST/TST.h"
 #include "../MSN/MSN.h"
 #include "../CFG/CFG.h"
@@ -79,7 +76,6 @@ public:
   MSN &m_MSN_obj;
 
 private:
-  CMN C;
   CFG cfg;
 
   CFG::gdcParams gdcParams = cfg.getGdcParams();

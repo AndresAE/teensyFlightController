@@ -1,10 +1,11 @@
 #ifndef IMU_H
 #define IMU_H
 
-#include <Arduino.h>
 #include "../COMMON/include/cmn.hpp"
-#include "../COMMON/include/transform.hpp"
 #include "../COMMON/include/earth.hpp"
+#include "../COMMON/include/filter.hpp"
+#include "../COMMON/include/transform.hpp"
+#include "../COMMON/include/conversions.hpp"
 #include "../CFG/CFG.h"
 #include "Wire.h"
 
@@ -73,9 +74,18 @@ public:
 
 private:
   CMN C;
+  common::Transform T;
+  common::Conversions V;
   CFG cfg;
 
   const CFG::imuParams &imuParams = cfg.getImuParams();
+
+  Filter _filterAx;
+  Filter _filterAy;
+  Filter _filterAz;
+  Filter _filterGx;
+  Filter _filterGy;
+  Filter _filterGz;
 
   double _gyroX_offset_dps = 0.0, _gyroY_offset_dps = 0.0, _gyroZ_offset_dps = 0.0;
   double _accelMagnitudeScaling = 1.0;
@@ -91,10 +101,6 @@ private:
   int16_t _gxRaw, _gyRaw, _gzRaw;
 
   double _axPrev_fps2 = 0.0, _ayPrev_fps2 = 0.0, _azPrev_fps2 = 0.0;
-  double _gxPrev_dps = 0.0, _gyPrev_dps = 0.0, _gzPrev_dps = 0.0;
-
-  double _alphaAx, _alphaAy, _alphaAz;
-  double _alphaGx, _alphaGy, _alphaGz;
 
   double _cX, _sX, _cY, _sY, _cZ, _sZ;
 

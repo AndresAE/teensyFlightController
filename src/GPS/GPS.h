@@ -3,9 +3,9 @@
 
 #include <Arduino.h>
 #include <cstdint>
-#include "../COMMON/include/cmn.hpp"
-#include "../COMMON/include/transform.hpp"
+#include "../COMMON/include/conversions.hpp"
 #include "../COMMON/include/earth.hpp"
+#include "../COMMON/include/filter.hpp"
 #include "../CFG/CFG.h"
 
 constexpr uint8_t UBX_DISABLE_GLL[] = {
@@ -46,11 +46,32 @@ public:
     void step();
 
     // bus definitions
+    struct busLLA
+    {
+        double latG_d;
+        double lon_d;
+        double hae_ft;
+    };
+
+    struct busEcef
+    {
+        double x_ft;
+        double y_ft;
+        double z_ft;
+    };
+
+    struct busvEcef
+    {
+        double x_fps;
+        double y_fps;
+        double z_fps;
+    };
+
     struct busGPS
     {
-        CMN::busLLA lla_ddft;
-        CMN::busEcef ecef_ft;
-        CMN::busvEcef vBE_E_fps;
+        busLLA lla_ddft;
+        busEcef ecef_ft;
+        busvEcef vBE_E_fps;
         double timeStamp_s;
         int fixQuality;
         int nSatellites;
@@ -58,13 +79,14 @@ public:
         bool velocityValid_b;
     };
 
-    CMN::busLLA m_LLA = {0.0, 0.0, 0.0};
-    CMN::busEcef m_ECEF = {0.0, 0.0, 0.0};
-    CMN::busvEcef m_vECEF = {0.0, 0.0, 0.0};
+    busLLA m_LLA = {0.0, 0.0, 0.0};
+    busEcef m_ECEF = {0.0, 0.0, 0.0};
+    busvEcef m_vECEF = {0.0, 0.0, 0.0};
     busGPS m_GPS = {m_LLA, m_ECEF, m_vECEF, 0.0, 0, 0, 0.0, false};
 
 private:
-    CMN C;
+    common::Conversions V;
+    common::Earth E;
     CFG cfg;
 
     const int _sendUBXDelay_ms = 50;
@@ -76,13 +98,14 @@ private:
     double _deg;
     double _min;
     double _decimal;
-    double _alpha;
     double _timeStampPrev_s = 0.0;
     double _ecef_prev[3] = {0.0, 0.0, 0.0};
     bool _velocityValid_b = false;
-    double _vel_ftps;
 
     const CFG::gpsParams &gpsParams;
+    Filter _filterVx;
+    Filter _filterVy;
+    Filter _filterVz;
 
     void processInputs();
     double convertToDecimalDegrees(String raw, String dir);

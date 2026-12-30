@@ -15,8 +15,8 @@ void NAV::begin()
     _Xmat.m[4][0] = 0.0f;
     _Xmat.m[5][0] = 0.0f;
 
-    _ned2bodyMatrix = C.getNed2body(_ned2bodyMatrix, m_IMU_obj.m_Euler.roll_d, m_IMU_obj.m_Euler.pitch_d, m_IMU_obj.m_Euler.yaw_d);
-    _body2ecefMatrix = C.getBody2ecef(_body2ecefMatrix, m_NAV.latG_d, m_NAV.lon_d, m_IMU_obj.m_Euler.roll_d, m_IMU_obj.m_Euler.pitch_d, m_IMU_obj.m_Euler.yaw_d);
+    _ned2bodyMatrix = T.getNed2body(_ned2bodyMatrix, m_IMU_obj.m_Euler.roll_d, m_IMU_obj.m_Euler.pitch_d, m_IMU_obj.m_Euler.yaw_d);
+    _body2ecefMatrix = T.getBody2ecef(_body2ecefMatrix, m_NAV.latG_d, m_NAV.lon_d, m_IMU_obj.m_Euler.roll_d, m_IMU_obj.m_Euler.pitch_d, m_IMU_obj.m_Euler.yaw_d);
 }
 
 void NAV::step()
@@ -33,10 +33,10 @@ void NAV::step()
 void NAV::predictState()
 {
     // transform gravity to ecef
-    _ned2bodyMatrix = C.getNed2body(_ned2bodyMatrix, m_IMU_obj.m_Euler.roll_d, m_IMU_obj.m_Euler.pitch_d, m_IMU_obj.m_Euler.yaw_d);
-    _body2ecefMatrix = C.getBody2ecef(_body2ecefMatrix, m_NAV.latG_d, m_NAV.lon_d, m_IMU_obj.m_Euler.roll_d, m_IMU_obj.m_Euler.pitch_d, m_IMU_obj.m_Euler.yaw_d);
+    _ned2bodyMatrix = T.getNed2body(_ned2bodyMatrix, m_IMU_obj.m_Euler.roll_d, m_IMU_obj.m_Euler.pitch_d, m_IMU_obj.m_Euler.yaw_d);
+    _body2ecefMatrix = T.getBody2ecef(_body2ecefMatrix, m_NAV.latG_d, m_NAV.lon_d, m_IMU_obj.m_Euler.roll_d, m_IMU_obj.m_Euler.pitch_d, m_IMU_obj.m_Euler.yaw_d);
     CMN::matrix _gravityB_fps2 = C.matrixMultiply(_ned2bodyMatrix, _gravityNED_fps2);
-    CMN::matrix _w_rps = {3, 1, {{static_cast<float>(m_IMU_obj.m_IMU.states.angularRateX_dps * C.DEG2RAD)}, {static_cast<float>(m_IMU_obj.m_IMU.states.angularRateY_dps * C.DEG2RAD)}, {static_cast<float>(m_IMU_obj.m_IMU.states.angularRateZ_dps * C.DEG2RAD)}}};
+    CMN::matrix _w_rps = {3, 1, {{static_cast<float>(V.deg2rad(m_IMU_obj.m_IMU.states.angularRateX_dps))}, {static_cast<float>(V.deg2rad(m_IMU_obj.m_IMU.states.angularRateY_dps))}, {static_cast<float>(V.deg2rad(m_IMU_obj.m_IMU.states.angularRateZ_dps))}}};
 
     _vb_fps = {3, 1, {{static_cast<float>(m_NAV.u_fps2)}, {static_cast<float>(m_NAV.v_fps2)}, {static_cast<float>(m_NAV.w_fps2)}}};
 
@@ -77,16 +77,17 @@ void NAV::updateState()
 
 void NAV::posEcef2lla()
 {
-    // ECEF to LLA conversion logic
-    CMN::busLLA lla = C.ecef2lla({m_NAV.xECEF_ft, m_NAV.yECEF_ft, m_NAV.zECEF_ft});
-    m_NAV.latG_d = lla.latG_d;
-    m_NAV.lon_d = lla.lon_d;
-    m_NAV.hae_ft = lla.hae_ft;
+    const CMN::matrix ecef = {
+        3, 1, {{m_NAV.xECEF_ft}, {m_NAV.yECEF_ft}, {m_NAV.zECEF_ft}}};
+    const CMN::matrix lla = E.ecef2lla(ecef);
+    m_NAV.latG_d = lla.m[0][0];
+    m_NAV.lon_d = lla.m[1][0];
+    m_NAV.hae_ft = lla.m[2][0];
 }
 
 void NAV::velEcef2ned()
 {
-    _ned2ecefMatrix = C.getNed2ecef(_ned2ecefMatrix, m_NAV.latG_d, m_NAV.lon_d);
+    _ned2ecefMatrix = T.getNed2ecef(_ned2ecefMatrix, m_NAV.latG_d, m_NAV.lon_d);
     CMN::matrix velECEF = {3, 1, {{static_cast<float>(m_NAV.vxECEF_fps)}, {static_cast<float>(m_NAV.vyECEF_fps)}, {static_cast<float>(m_NAV.vzECEF_fps)}}};
     CMN::matrix velNED = C.matrixMultiply(_ned2ecefMatrix, velECEF);
     m_NAV.vN_fps = velNED.m[0][0];
@@ -96,7 +97,7 @@ void NAV::velEcef2ned()
 
 void NAV::velNed2body()
 {
-    _ned2bodyMatrix = C.getNed2body(_ned2bodyMatrix, m_IMU_obj.m_Euler.roll_d, m_IMU_obj.m_Euler.pitch_d, m_IMU_obj.m_Euler.yaw_d);
+    _ned2bodyMatrix = T.getNed2body(_ned2bodyMatrix, m_IMU_obj.m_Euler.roll_d, m_IMU_obj.m_Euler.pitch_d, m_IMU_obj.m_Euler.yaw_d);
     CMN::matrix velNED = {3, 1, {{static_cast<float>(m_NAV.vN_fps)}, {static_cast<float>(m_NAV.vE_fps)}, {static_cast<float>(m_NAV.vD_fps)}}};
     CMN::matrix velBody = C.matrixMultiply(C.matrixTranspose(_ned2bodyMatrix), velNED);
     m_NAV.u_fps2 = velBody.m[0][0];

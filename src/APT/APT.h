@@ -1,17 +1,13 @@
 #ifndef APT_H
 #define APT_H
 
-#include <Arduino.h>
 #include <Servo.h>
 #include "../COMMON/include/cmn.hpp"
-#include "../COMMON/include/transform.hpp"
-#include "../COMMON/include/earth.hpp"
 #include "../TST/TST.h"
 #include "../MSN/MSN.h"
 #include "../GDC/GDC.h"
 #include "../IMU/IMU.h"
 #include "../CFG/CFG.h"
-#include "Wire.h"
 
 class APT
 {

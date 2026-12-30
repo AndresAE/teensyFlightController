@@ -2,8 +2,23 @@
 
 String sentence = "";
 
+namespace
+{
+  void configureLowPass(Filter &filter, double cutoff_Hz)
+  {
+    const double cutoff_radps =
+        2.0 * common::Conversions::_PI * cutoff_Hz;
+    filter.num[0] = cutoff_radps;
+    filter.den[0] = cutoff_radps;
+    filter.den[1] = 1.0;
+    filter.init();
+    filter.resetHist(0.0);
+  }
+}
+
 GPS::GPS(int sampleRate_Hz)
-    : sampleRate_Hz(sampleRate_Hz), gpsParams(cfg.getGpsParams())
+    : sampleRate_Hz(sampleRate_Hz), gpsParams(cfg.getGpsParams()),
+      _filterVx(sampleRate_Hz), _filterVy(sampleRate_Hz), _filterVz(sampleRate_Hz)
 {
   dt_s = 1 / static_cast<double>(sampleRate_Hz);
 }
@@ -15,7 +30,9 @@ void GPS::begin()
   {
   }; // Wait for serial
 
-  _alpha = C.calcAlpha(gpsParams.cutoff_Hz, dt_s);
+  configureLowPass(_filterVx, gpsParams.cutoff_Hz);
+  configureLowPass(_filterVy, gpsParams.cutoff_Hz);
+  configureLowPass(_filterVz, gpsParams.cutoff_Hz);
 
   sendUBX(UBX_DISABLE_GLL, sizeof(UBX_DISABLE_GLL));
   sendUBX(UBX_DISABLE_GSA, sizeof(UBX_DISABLE_GSA));
@@ -44,9 +61,12 @@ void GPS::step()
 
   if (gpsGood_b && (m_GPS.timeStamp_s - _timeStampPrev_s) > 0.0)
   {
-    m_vECEF.x_fps = C.CMN::filteredDerivative(m_GPS.ecef_ft.x_ft, _ecef_prev[0], m_vECEF.x_fps, _alpha, dt_s);
-    m_vECEF.y_fps = C.CMN::filteredDerivative(m_GPS.ecef_ft.y_ft, _ecef_prev[1], m_vECEF.y_fps, _alpha, dt_s);
-    m_vECEF.z_fps = C.CMN::filteredDerivative(m_GPS.ecef_ft.z_ft, _ecef_prev[2], m_vECEF.z_fps, _alpha, dt_s);
+    m_vECEF.x_fps = _filterVx.step(
+        (m_GPS.ecef_ft.x_ft - _ecef_prev[0]) / dt_s);
+    m_vECEF.y_fps = _filterVy.step(
+        (m_GPS.ecef_ft.y_ft - _ecef_prev[1]) / dt_s);
+    m_vECEF.z_fps = _filterVz.step(
+        (m_GPS.ecef_ft.z_ft - _ecef_prev[2]) / dt_s);
     _velocityValid_b = true;
   }
   _ecef_prev[0] = m_GPS.ecef_ft.x_ft;
@@ -82,9 +102,16 @@ void GPS::processGNGGA(String s)
   m_LLA = {
       convertToDecimalDegrees(_fields[2], _fields[3]),
       convertToDecimalDegrees(_fields[4], _fields[5]),
-      (_fields[9].toFloat() + _fields[11].toFloat()) * C.M2FT};
+      V.m2ft(_fields[9].toFloat() + _fields[11].toFloat())};
 
-  m_ECEF = C.lla2ecef(m_LLA);
+  CMN::matrix lla{};
+  lla.rows = 3;
+  lla.cols = 1;
+  lla.m[0][0] = m_LLA.latG_d;
+  lla.m[1][0] = m_LLA.lon_d;
+  lla.m[2][0] = m_LLA.hae_ft;
+  const CMN::matrix ecef = E.lla2ecef(lla);
+  m_ECEF = {ecef.m[0][0], ecef.m[1][0], ecef.m[2][0]};
 
   m_GPS = {
       m_LLA,
@@ -121,7 +148,7 @@ double GPS::convertToDecimalDegrees(String raw, String dir)
   _degLength = _dotIndex - 2;
   _deg = raw.substring(0, _degLength).toFloat();
   _min = raw.substring(_degLength).toFloat();
-  _decimal = _deg + (_min / C.MIN2SEC);
+  _decimal = _deg + V.arcmin2deg(_min);
   if (dir == "S" || dir == "W")
     _decimal *= -1;
   return _decimal;
