@@ -1,0 +1,3 @@
+[submodule "src/COMMON"]
+	path = src/COMMON
+	url = https://github.com/AndresAE/common.git

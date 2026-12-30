@@ -1,4 +1,4 @@
-from sim.plant.aerodynamics.aeroModelingTools import aeroModeling
+from plant.aerodynamics.aeroModelingTools import aeroModeling
 from plant.mass.massModeling import massModeling
 from plant.eom.eom import eom
 import matplotlib.pyplot as plt
@@ -31,8 +31,8 @@ class controller():
 
         pitchLimit = 30
         ka_nz = -2.0
-        kd_q = 0.5  # 1.58
-        ki_q = 5
+        kd_q = 3.0  # 1.58
+        ki_q = 1.0
 
         mixing = np.array([[1, 0, 0],
                            [0, 1, 0],
@@ -97,12 +97,12 @@ class controller():
 
 
 # long
-v_fps = 20
+v_fps = 40
 rho_slugft3 = 0.00238
 qBar_psf = 0.5*rho_slugft3*v_fps**2
 
 # estimates
-weight_lb = 1.5
+weight_lb = 1.8
 xcg_ft = 11.25*cmn.in2ft
 
 cRoot_wing_ft = 7.5*cmn.in2ft
@@ -156,11 +156,11 @@ CM_alpha = CLa_wing * (xcgHat - xacHat_wing_ft) + CLa_ht * \
     (s_ht_ft2/s_wing_ft2) * (xcgHat - xacHat_ht_ft)
 CM_delta = CLa_ht * (s_ht_ft2/s_wing_ft2) * tau_ht * (xcgHat - xacHat_ht_ft)
 
-Cz_alpha = -CL_alpha
-Cm_alpha = CM_alpha
-Cm_delta = CM_delta
-Cz_delta = -CL_delta
-Cm_q = CMq
+Cz_alpha = -4.67
+Cm_alpha = -0.6979
+Cm_delta = -1.134
+Cz_delta = -0.5
+Cm_q = -10
 
 Z_alpha = qBar_psf * Sref_ft2 * Cz_alpha / mass_slug
 M_alpha = qBar_psf * Sref_ft2 * xRef_ft * Cm_alpha / I_yy_slugft2
@@ -195,8 +195,8 @@ fcsIn = np.array([0, 0, 0, 0, 0, 0])
 x = np.array([[0.0], [0.0]])
 dt_s = 0.01
 for i in range(len(t_s)):
-    if (t_s[i] > 1) and (t_s[i] < 5):
-        gdcCmd = np.array([0, 0, -10])
+    if (t_s[i] > 2) and (t_s[i] < 5):
+        gdcCmd = np.array([0, 0, -5])
         # dele = -5*cmn.d2r
     elif t_s[i] >= 5:
         gdcCmd = np.array([0, 0, 0])

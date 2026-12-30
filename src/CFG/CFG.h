@@ -49,7 +49,7 @@ public:
     {
         busAptGains gains = {
             {0.0, 0.0, 0.0, 0.0, 0.0},  // roll, k_p, k_i, k_f, k_antiWindup
-            {0.0, 2.0, 1.0, 0.0, 0.0},  // rollRate, k_p, k_i, k_f, k_antiWindup
+            {0.1, 0.1, 0.0, 0.0, 0.0},  // rollRate, k_p, k_i, k_f, k_antiWindup
             {0.0, 0.0, 0.0, 0.0, 0.0},  // pitch, k_p, k_i, k_f, k_antiWindup
             {0.0, 1.0, 3.0, 0.0, 0.0},  // pitchRate, k_p, k_i, k_f, k_antiWindup
             {-2.0, 0.0, 0.0, 0.0, 0.0}, // nz, k_p, k_i, k_f

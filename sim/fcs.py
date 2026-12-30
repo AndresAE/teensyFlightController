@@ -12,16 +12,17 @@ class fcs:
         self.nzC_B_fps2 = 0.0
         self.nyC_B_fps2 = 0.0
 
-        self.ki_p = 2.0
-        self.kd_p = 1.0
+        self.kp_p = 0.1
+        self.ki_p = 0.1
+        self.kd_p = 0.25*0
 
         self.kp_nz = -2.0
         self.ki_q = 1.0
         self.kd_q = -3.0
 
-        self.kp_ny = 3.0
-        self.ki_r = 1.0
-        self.kd_r = 3.0
+        self.kp_ny = 1.0
+        self.ki_r = 0.5
+        self.kd_r = 0.25
 
         self.aileronLimit = np.array([-20, 20])
         self.elevatorLimit = np.array([-30, 30])
@@ -64,8 +65,7 @@ class fcs:
         self.qErrPrev_dps = _qErr_dps
         self.rErrPrev_dps = _rErr_dps
 
-        self.aileron_d = self.kd_p * \
-            (self.rollIntegral*self.ki_p-self.wBI_B_dps[0])
+        self.aileron_d = (self.rollIntegral*self.ki_p+_pErr_dps*self.kp_p)
         self.elevator_d = self.kd_q * \
             (self.pitchIntegral*self.ki_q-self.wBI_B_dps[1])
         self.rudder_d = self.kd_r * \

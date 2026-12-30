@@ -140,7 +140,7 @@ void APT::rollInnerLoop()
   _xiRoll = _rollIntegralError * aptParams.gains.rollRate.K_i;
   m_APT.rollIntegralError = _rollIntegralError;
 
-  m_APT.rollEffectorCmd = proportionalControl(aptParams.gains.rollRate.K_d, _xiRoll, m_IMU_obj.m_IMU.states.angularRateX_dps);
+  m_APT.rollEffectorCmd = _xiRoll + aptParams.gains.rollRate.K_p * _rollError;
   _rollEffectorCmdPrev = m_APT.rollEffectorCmd;
 }
 

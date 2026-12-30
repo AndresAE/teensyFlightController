@@ -6,15 +6,17 @@ from plant.earth.atmosphere import atmosphere
 from fcs import fcs
 
 if __name__ == "__main__":
+    # setup objects
     sim = eom()
     aeroMdl = aeroModel()
     atmMdl = atmosphere()
     apt = fcs()
+
     sim.dt_s = 0.01  # Set the time step to 20 ms
     # Initial LLA (San Francisco, 1000 ft altitude)
-    sim.lla_ddft = np.array([0, 0, 0.0])
+    sim.lla_ddft = np.array([0.0, 0.0, 0.0])
     # Initial velocity in body frame (ft/s)
-    sim.vBE_B_fps = np.array([20.0, 0.0, 2.0])
+    sim.vBE_B_fps = np.array([40.0, 0.0, 2.0])
     # Initial orientation (roll, pitch, yaw in degrees)
     sim.euler_d = np.array([0.0, 5.0, 0.0])
     sim.wBG_B_rps = -sim.earth.ned_angular_velocity(sim.lla_ddft, sim.vBE_B_fps, sim.cmn.ned2bodyTransformation(
@@ -23,6 +25,16 @@ if __name__ == "__main__":
 
     # Apply gravity force in body frame (lbf)
     sim.f_B_lbf = np.array([0.0, 0.0, 0.0])
+    sim.m_B_CG_ftlb = np.array([0.0, 0.0, 0.0])
+
+    # mass props
+    sim.mass_slug = 1.8 / 32.174
+    aeroMdl.cg_B_ft = np.array([-12/12, 0, -2/12])
+    ixx_slugft2 = 0.5*sim.mass_slug*aeroMdl.data["cRef_ft"]**2
+    iyy_slugft2 = (1/12)*sim.mass_slug*aeroMdl.data["bRef_ft"]**2
+    izz_slugft2 = (1/12)*sim.mass_slug*aeroMdl.data["bRef_ft"]**2
+    sim.j_slugft2 = np.array(
+        [[ixx_slugft2, 0, 0], [0, iyy_slugft2, 0], [0, 0, izz_slugft2]])
 
     t_sim_s = np.array([])  # Time array for plotting
     alpha = np.array([])  # Latitude array for plotting
@@ -40,6 +52,7 @@ if __name__ == "__main__":
         atmMdl.altitudeMSL_ft = sim.lla_ddft[2]
         rho_slugft2 = atmMdl.air_density()
 
+        # update aero inputs
         aeroMdl.v_fps = np.linalg.norm(sim.vBE_B_fps)
         aeroMdl.alpha_d = np.degrees(
             np.atan2(sim.vBE_B_fps[2], sim.vBE_B_fps[0]))
@@ -51,30 +64,24 @@ if __name__ == "__main__":
         aeroMdl.p_rps = sim.wBG_B_rps[0]
         aeroMdl.q_rps = sim.wBG_B_rps[1]
         aeroMdl.r_rps = sim.wBG_B_rps[2]
-        aeroMdl.cg_B_ft = np.array([-12/12, 0, -2/12])
 
-        aeroMdl.update()
+        aeroMdl.update()  # query aero
 
         fg_B_lbf = np.transpose(
-            sim.G2B@np.array([[0.0], [0.0], [1.8]]))
+            sim.G2B@np.array([[0.0], [0.0], [sim.mass_slug*sim.cmn.g_fps2]]))
 
         sim.f_B_lbf = aeroMdl.f_B_lbf + fg_B_lbf[0]
         sim.m_B_CG_ftlb = aeroMdl.m_CG_B_ftlbf
-        sim.mass_slug = 1.8 / 32.174
-        ixx_slugft2 = 0.5*0.625*(5/12)**2
-        iyy_slugft2 = (1/12)*0.625*3**2
-        izz_slugft2 = (1/12)*0.625*3**2
-        sim.j_slugft2 = np.array(
-            [[ixx_slugft2, 0, 0], [0, iyy_slugft2, 0], [0, 0, izz_slugft2]])
 
         sim.step()  # Advance the simulation by one time step
 
-        apt.nzC_B_fps2 = -32.174
+        apt.nzC_B_fps2 = -sim.cmn.g_fps2
         if t_s > 2:
             apt.pC_B_dps = 5.0
         else:
             apt.pC_B_dps = 0.0
 
+        apt.nzC_B_fps2 = -sim.cmn.g_fps2
         apt.nyC_B_fps2 = 0.0
         apt.wBI_B_dps = sim.wBI_B_rps*sim.cmn.r2d
         apt.specificForce_fps2 = aeroMdl.f_B_lbf / sim.mass_slug
