@@ -28,7 +28,7 @@
 - [x] initialize GDC cpp params based on input size
 - [x] kalman filter for bad intermittent GPS
 - [x] 'Direct' law for GDC commands
-- [ ] consistent matrix naming in common
+- [x] consistent matrix naming in common
 - [ ] check transformation math NAV
 - [x] check lla2ecef and ecef2lla math in common
 - [ ] minimize instances of variables in nav
@@ -39,7 +39,7 @@
 - [x] anti windup
 - [x] GPS significant figures
 - [x] move transformation matrices to common
-- [ ] Improve matrix definitions/overwrites
+- [x] Improve matrix definitions/overwrites
 - [x] consolidate status prints?
 - [x] raw tm bytes 
 - [x] msnMgr, keep integral off until thrown
@@ -48,3 +48,5 @@
 - [ ] test defelctions
 - [ ] quaternion attitude propagation (variant)
 - [x] higher order low pass filter
+- [ ] 6DOF APT
+- [ ] Split out AFC
