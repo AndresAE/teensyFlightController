@@ -1,10 +1,11 @@
 #ifndef GPS_H
 #define GPS_H
 
-#include <cmath>
 #include <Arduino.h>
 #include <cstdint>
-#include "../CMN/CMN.h"
+#include "../COMMON/include/cmn.hpp"
+#include "../COMMON/include/transform.hpp"
+#include "../COMMON/include/earth.hpp"
 #include "../CFG/CFG.h"
 
 constexpr uint8_t UBX_DISABLE_GLL[] = {

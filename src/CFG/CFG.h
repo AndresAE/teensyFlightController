@@ -1,6 +1,6 @@
 #ifndef CFG_H
 #define CFG_H
-#include "../CMN/CMN.h"
+#include "../COMMON/include/cmn.hpp"
 
 class CFG
 {

@@ -1,5 +1,4 @@
 #include "TST.h"
-#include "Wire.h"
 
 // --- interrupt-driven PWM capture (non-blocking) ---
 static volatile unsigned long tst_lastRiseMicros[5] = {0, 0, 0, 0, 0};
@@ -131,10 +130,103 @@ void TST::processControlInputs()
 
 void TST::assignChannels()
 {
-  m_TST.rollRateCmd_dps = m_TST.controlIn[0];
-  m_TST.nzCmd_B_fps2 = m_TST.controlIn[1];
-  m_TST.nyCmd_B_fps2 = m_TST.controlIn[2];
-  m_TST.throttleCmd_pct = m_TST.controlIn[3];
+
+  switch (rollMode_e)
+  {
+  case rollCmd:
+    m_TST.rollRateCmd_dps = m_TST.controlIn[0];
+    break;
+  case rollRateCmd:
+    m_TST.rollRateCmd_dps = m_TST.controlIn[0];
+    break;
+  case bankCmd:
+    m_TST.rollRateCmd_dps = m_TST.controlIn[0];
+    break;
+  default:
+    m_TST.rollRateCmd_dps = m_TST.controlIn[0];
+    break;
+  }
+
+  switch (pitchMode_e)
+  {
+  case pitchCmd:
+    m_TST.pitchCmd_d = m_TST.controlIn[1];
+    break;
+  case pitchRateCmd:
+    m_TST.pitchRateCmd_dps = m_TST.controlIn[1];
+    break;
+  case fpaCmd:
+    m_TST.fpaCmd_d = m_TST.controlIn[1];
+    break;
+  case fpaRateCmd:
+    m_TST.fpaRateCmd_dps = m_TST.controlIn[1];
+    break;
+  case nzCmd:
+    m_TST.nzCmd_B_fps2 = m_TST.controlIn[1];
+    break;
+  case altitudeCmd:
+    m_TST.altitudeCmd_ft = m_TST.controlIn[1];
+    break;
+  case altitudeRateCmd:
+    m_TST.altitudeRateCmd_fps = m_TST.controlIn[1];
+    break;
+  default:
+    m_TST.nzCmd_B_fps2 = m_TST.controlIn[1];
+    break;
+  }
+
+  switch (yawMode_e)
+  {
+  case headingCmd:
+    m_TST.headingCmd_d = m_TST.controlIn[2];
+    break;
+  case yawRateCmd:
+    m_TST.yawRateCmd_dps = m_TST.controlIn[2];
+    break;
+  case azimuthCmd:
+    m_TST.azimuthCmd_d = m_TST.controlIn[2];
+    break;
+  case azimuthRateCmd:
+    m_TST.azimuthRateCmd_dps = m_TST.controlIn[2];
+    break;
+  case betaCmd:
+    m_TST.betaCmd_d = m_TST.controlIn[2];
+    break;
+  case betaRateCmd:
+    m_TST.betaRateCmd_dps = m_TST.controlIn[2];
+    break;
+  case nyCmd:
+    m_TST.nyCmd_B_fps2 = m_TST.controlIn[2];
+    break;
+  case crossTrackCmd:
+    m_TST.crossTrackCmd_ft = m_TST.controlIn[2];
+    break;
+  case crossTrackRateCmd:
+    m_TST.crossTrackRateCmd_fps = m_TST.controlIn[2];
+    break;
+  default:
+    m_TST.nyCmd_B_fps2 = m_TST.controlIn[2];
+    break;
+  }
+
+  switch (velocityMode_e)
+  {
+  case throttleCmd:
+    m_TST.throttleCmd_pct = m_TST.controlIn[3];
+    break;
+  case speedCmd:
+    m_TST.speedCmd_fps = m_TST.controlIn[3];
+    break;
+  case machCmd:
+    m_TST.machCmd = m_TST.controlIn[3];
+    break;
+  case qbarCmd:
+    m_TST.qbarCmd_psf = m_TST.controlIn[3];
+    break;
+  default:
+    m_TST.throttleCmd_pct = m_TST.controlIn[3];
+    break;
+  }
 
   if (m_TST.controlIn_us[4] > tstParams.directModeThreshold_us)
   {

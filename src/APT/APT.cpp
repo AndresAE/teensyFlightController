@@ -1,5 +1,4 @@
 #include "APT.h"
-#include "Wire.h"
 
 APT::APT(int sampleRate_Hz, TST &tst, MSN &msn, GDC &gdc, IMU &imu)
     : sampleRate_Hz(sampleRate_Hz), m_TST_obj(tst), m_MSN_obj(msn), m_GDC_obj(gdc), m_IMU_obj(imu), aptParams(cfg.getAptParams())

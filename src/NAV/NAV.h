@@ -1,7 +1,9 @@
 #ifndef NAV_H
 #define NAV_H
 
-#include "../CMN/CMN.h"
+#include "../COMMON/include/cmn.hpp"
+#include "../COMMON/include/transform.hpp"
+#include "../COMMON/include/earth.hpp"
 #include "../IMU/IMU.h"
 #include "../GPS/GPS.h"
 

@@ -1,5 +1,4 @@
 #include "GDC.h"
-#include "Wire.h"
 
 GDC::GDC(int sampleRate_Hz, TST &tst, MSN &msn)
     : sampleRate_Hz(sampleRate_Hz), m_TST_obj(tst), m_MSN_obj(msn), gdcParams(cfg.getGdcParams())

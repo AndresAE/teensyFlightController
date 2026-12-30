@@ -1,5 +1,4 @@
 #include "MSN.h"
-#include "Wire.h"
 
 MSN::MSN(int sampleRate_Hz, TST &tst, IMU &imu)
     : sampleRate_Hz(sampleRate_Hz), m_TST_obj(tst), m_IMU_obj(imu), msnParams(cfg.getMsnParams())

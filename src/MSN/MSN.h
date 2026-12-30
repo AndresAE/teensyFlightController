@@ -1,12 +1,14 @@
 #ifndef MSN_H
 #define MSN_H
 
-#include <cmath>
 #include <Arduino.h>
-#include "../CMN/CMN.h"
+#include "../COMMON/include/cmn.hpp"
+#include "../COMMON/include/transform.hpp"
+#include "../COMMON/include/earth.hpp"
 #include "../TST/TST.h"
 #include "../IMU/IMU.h"
 #include "../CFG/CFG.h"
+#include "Wire.h"
 
 class MSN
 {

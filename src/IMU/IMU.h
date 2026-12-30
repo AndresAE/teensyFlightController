@@ -1,10 +1,12 @@
 #ifndef IMU_H
 #define IMU_H
 
-#include <cmath>
 #include <Arduino.h>
-#include "../CMN/CMN.h"
+#include "../COMMON/include/cmn.hpp"
+#include "../COMMON/include/transform.hpp"
+#include "../COMMON/include/earth.hpp"
 #include "../CFG/CFG.h"
+#include "Wire.h"
 
 class IMU
 {

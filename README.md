@@ -48,3 +48,5 @@
 - [ ] test defelctions
 - [ ] quaternion attitude propagation (variant)
 - [ ] higher order low pass filter
+- [ ] remove cstdint
+- [ ] remove Servo

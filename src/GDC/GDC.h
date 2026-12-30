@@ -1,12 +1,14 @@
 #ifndef GDC_H
 #define GDC_H
 
-#include <cmath>
 #include <Arduino.h>
-#include "../CMN/CMN.h"
+#include "../COMMON/include/cmn.hpp"
+#include "../COMMON/include/transform.hpp"
+#include "../COMMON/include/earth.hpp"
 #include "../TST/TST.h"
 #include "../MSN/MSN.h"
 #include "../CFG/CFG.h"
+#include "Wire.h"
 
 class GDC
 {

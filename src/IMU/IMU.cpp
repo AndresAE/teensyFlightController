@@ -1,5 +1,4 @@
 #include "IMU.h"
-#include "Wire.h"
 
 IMU::IMU(int sampleRate_Hz, double yaw0_d)
     : sampleRate_Hz(sampleRate_Hz), yaw0_d(yaw0_d), imuParams(cfg.getImuParams())
