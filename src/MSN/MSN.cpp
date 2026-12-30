@@ -69,13 +69,9 @@ void MSN::evaluateLanding()
 
 void MSN::evaluateIdle()
 {
-  if (m_IMU_obj.m_IMU.states.specificForceX_fps2 >= msnParams.takeoffThreshold_fps2)
+  if (C.persist(m_IMU_obj.m_IMU.specificForceX_fps2 >= msnParams.takeoffThreshold_fps2, _nxTakeoffDebounceCount, msnParams.takeoffDebounceLimit))
   {
-    _nxTakeoffDebounceCount++;
-    if (_nxTakeoffDebounceCount >= msnParams.takeoffDebounceLimit)
-    {
-      missionPhase_e = fcsMissionPhase::MSN_TAKEOFF;
-    }
+    missionPhase_e = fcsMissionPhase::MSN_TAKEOFF;
   }
 }
 

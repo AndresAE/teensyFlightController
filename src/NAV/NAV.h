@@ -46,6 +46,16 @@ public:
         double u_fps2;
         double v_fps2;
         double w_fps2;
+        double roll_d;
+        double pitch_d;
+        double yaw_d;
+    };
+
+    struct busEulerRates
+    {
+        double phiDot_dps;
+        double thetaDot_dps;
+        double psiDot_dps;
     };
 
     busNAV m_NAV;
@@ -58,6 +68,9 @@ private:
     common::Transform T;
     common::Conversions V;
     common::Earth E;
+
+    busEulerRates m_eulerRate, m_eulerRatePrev;
+    double _roll_r, _pitch_r, _sinR, _cosR, _cosP, _tanP, _secP;
 
     CMN::matrix _ned2ecefMatrix;
     CMN::matrix _ned2bodyMatrix;

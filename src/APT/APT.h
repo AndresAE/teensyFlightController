@@ -1,18 +1,18 @@
 #ifndef APT_H
 #define APT_H
 
-#include <Servo.h>
 #include "../COMMON/include/cmn.hpp"
 #include "../TST/TST.h"
 #include "../MSN/MSN.h"
 #include "../GDC/GDC.h"
 #include "../IMU/IMU.h"
+#include "../NAV/NAV.h"
 #include "../CFG/CFG.h"
 
 class APT
 {
 public:
-  APT(int sampleRate_Hz, TST &tst, MSN &msn, GDC &gdc, IMU &imu);
+  APT(int sampleRate_Hz, TST &tst, MSN &msn, GDC &gdc, IMU &imu, NAV &nav);
 
   int sampleRate_Hz;
   double dt_s;
@@ -37,11 +37,7 @@ public:
   void speedMiddleLoop();
   void speedInnerLoop();
   void controlAllocation();
-  void setupEffectors();
-  void applyLimits();
-  void setEffectors();
   double proportionalControl(double k_p, double cvc, double cv);
-  void mapServos();
 
   struct busAPT
   {
@@ -70,6 +66,7 @@ public:
   MSN &m_MSN_obj;
   GDC &m_GDC_obj;
   IMU &m_IMU_obj;
+  NAV &m_NAV_obj;
 
 private:
   CMN C;
@@ -102,15 +99,9 @@ private:
   double _pitchEffectorCmdAlt = 0;
   double _yawEffectorCmdAlt = 0;
   double _servoCmd[CFG::aptParams::nEffector];
-  int _nEffectors;
+  int _nEffectors = CFG::aptParams::nEffector;
   int _nRotationalAxes = 3;
   int _nTranslationalAxes = 3;
-  int _frame_us = 20000;
-  int _loopTime_us;
-  int _pulse_us;
-  int _init_us;
-  double _meanPWM;
-  Servo _servos[CFG::aptParams::nEffector];
 };
 
 #endif // APT_H

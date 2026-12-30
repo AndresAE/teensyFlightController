@@ -49,4 +49,5 @@
 - [ ] quaternion attitude propagation (variant)
 - [x] higher order low pass filter
 - [ ] 6DOF APT
-- [ ] Split out AFC
+- [x] Split out AFC
+- [ ] unify mode selection in GDC/TST

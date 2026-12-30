@@ -1,14 +1,13 @@
 #include "APT.h"
 
-APT::APT(int sampleRate_Hz, TST &tst, MSN &msn, GDC &gdc, IMU &imu)
-    : sampleRate_Hz(sampleRate_Hz), m_TST_obj(tst), m_MSN_obj(msn), m_GDC_obj(gdc), m_IMU_obj(imu), aptParams(cfg.getAptParams())
+APT::APT(int sampleRate_Hz, TST &tst, MSN &msn, GDC &gdc, IMU &imu, NAV &nav)
+    : sampleRate_Hz(sampleRate_Hz), m_TST_obj(tst), m_MSN_obj(msn), m_GDC_obj(gdc), m_IMU_obj(imu), m_NAV_obj(nav), aptParams(cfg.getAptParams())
 {
   dt_s = 1 / static_cast<double>(sampleRate_Hz);
 }
 
 void APT::begin()
 {
-  setupEffectors();
   m_APT.effectorCmd[0] = aptParams.effectorOffset[0];
   m_APT.effectorCmd[1] = aptParams.effectorOffset[1];
   m_APT.effectorCmd[2] = aptParams.effectorOffset[2];
@@ -20,9 +19,6 @@ void APT::step()
   if (m_MSN_obj.missionPhase_e == MSN::fcsMissionPhase::MSN_DIRECT)
   {
     evalDirect();
-    applyLimits();
-    mapServos();
-    setEffectors();
   }
   else
   {
@@ -44,9 +40,6 @@ void APT::step()
     evalSpeed();
 
     controlAllocation();
-    applyLimits();
-    mapServos();
-    setEffectors();
   }
 }
 
@@ -101,7 +94,7 @@ void APT::rollMiddleLoop()
   switch (m_GDC_obj.m_GDC.rollMode_e)
   {
   case GDC::gdcRollMode::GRM_ROLL:
-    m_APT.pbCmd_dps = proportionalControl(aptParams.gains.roll.K_p, m_GDC_obj.m_GDC.rollCmd_d, m_IMU_obj.m_IMU.euler.roll_d);
+    m_APT.pbCmd_dps = proportionalControl(aptParams.gains.roll.K_p, m_GDC_obj.m_GDC.rollCmd_d, m_NAV_obj.m_NAV.roll_d);
     break;
   case GDC::gdcRollMode::GRM_BANK:
     // implement bank angle to roll angle conversion if needed
@@ -118,7 +111,7 @@ void APT::rollMiddleLoop()
 
 void APT::rollInnerLoop()
 {
-  _rollError = m_APT.pbCmd_dps - m_IMU_obj.m_IMU.states.angularRateX_dps;
+  _rollError = m_APT.pbCmd_dps - m_IMU_obj.m_IMU.angularRateX_dps;
   if (aptParams.integratorOff_b)
   {
     _rollIntegralError = m_APT.pbCmd_dps;
@@ -129,7 +122,7 @@ void APT::rollInnerLoop()
   }
   else if (m_APT.effectorOnLimit_b[0] && (C.sign(_rollEffectorCmdPrev) == C.sign(_rollError)))
   {
-    _rollIntegralError = (_rollEffectorCmdPrev / aptParams.gains.rollRate.K_d + m_IMU_obj.m_IMU.states.angularRateX_dps) / aptParams.gains.rollRate.K_i;
+    _rollIntegralError = (_rollEffectorCmdPrev / aptParams.gains.rollRate.K_d + m_IMU_obj.m_IMU.angularRateX_dps) / aptParams.gains.rollRate.K_i;
   }
   else
   {
@@ -158,14 +151,14 @@ void APT::pitchMiddleLoop()
   switch (m_GDC_obj.m_GDC.pitchMode_e)
   {
   case GDC::gdcPitchMode::GPM_PITCH:
-    m_APT.qbCmd_dps = proportionalControl(aptParams.gains.pitch.K_p, m_GDC_obj.m_GDC.pitchCmd_d, m_IMU_obj.m_IMU.euler.pitch_d);
+    m_APT.qbCmd_dps = proportionalControl(aptParams.gains.pitch.K_p, m_GDC_obj.m_GDC.pitchCmd_d, m_NAV_obj.m_NAV.pitch_d);
     break;
   case GDC::gdcPitchMode::GPM_FPA:
     // implement flight path angle to pitch angle conversion if needed
     m_APT.qbCmd_dps = 0.0;
     break;
   case GDC::gdcPitchMode::GPM_ACCEL:
-    m_APT.qbCmd_dps = proportionalControl(aptParams.gains.nz.K_p, m_GDC_obj.m_GDC.nzCmd_B_fps2, m_IMU_obj.m_IMU.states.specificForceZ_fps2);
+    m_APT.qbCmd_dps = proportionalControl(aptParams.gains.nz.K_p, m_GDC_obj.m_GDC.nzCmd_B_fps2, m_IMU_obj.m_IMU.specificForceZ_fps2);
     break;
   case GDC::gdcPitchMode::GPM_ALTITUDE:
     // implement altitude to flight path angle conversion if needed
@@ -182,7 +175,7 @@ void APT::pitchMiddleLoop()
 
 void APT::pitchInnerLoop()
 {
-  _pitchError = m_APT.qbCmd_dps - m_IMU_obj.m_IMU.states.angularRateY_dps;
+  _pitchError = m_APT.qbCmd_dps - m_IMU_obj.m_IMU.angularRateY_dps;
   if (aptParams.integratorOff_b)
   {
     _pitchIntegralError = m_APT.qbCmd_dps;
@@ -193,7 +186,7 @@ void APT::pitchInnerLoop()
   }
   else if (m_APT.effectorOnLimit_b[1] && (C.sign(_pitchEffectorCmdPrev) == C.sign(_pitchError)))
   {
-    _pitchIntegralError = (_pitchEffectorCmdPrev / aptParams.gains.pitchRate.K_d + m_IMU_obj.m_IMU.states.angularRateY_dps) / aptParams.gains.pitchRate.K_i;
+    _pitchIntegralError = (_pitchEffectorCmdPrev / aptParams.gains.pitchRate.K_d + m_IMU_obj.m_IMU.angularRateY_dps) / aptParams.gains.pitchRate.K_i;
   }
   else
   {
@@ -203,7 +196,7 @@ void APT::pitchInnerLoop()
   _xiPitch = _pitchIntegralError * aptParams.gains.pitchRate.K_i;
   m_APT.pitchIntegralError = _pitchIntegralError;
 
-  m_APT.pitchEffectorCmd = proportionalControl(aptParams.gains.pitchRate.K_d, _xiPitch, m_IMU_obj.m_IMU.states.angularRateY_dps);
+  m_APT.pitchEffectorCmd = proportionalControl(aptParams.gains.pitchRate.K_d, _xiPitch, m_IMU_obj.m_IMU.angularRateY_dps);
   _pitchEffectorCmdPrev = m_APT.pitchEffectorCmd;
 }
 
@@ -222,14 +215,14 @@ void APT::yawMiddleLoop()
   switch (m_GDC_obj.m_GDC.yawMode_e)
   {
   case GDC::gdcYawMode::GYM_HEADING:
-    m_APT.rbCmd_dps = proportionalControl(aptParams.gains.heading.K_p, m_GDC_obj.m_GDC.headingCmd_d, m_IMU_obj.m_IMU.euler.yaw_d);
+    m_APT.rbCmd_dps = proportionalControl(aptParams.gains.heading.K_p, m_GDC_obj.m_GDC.headingCmd_d, m_NAV_obj.m_NAV.yaw_d);
     break;
   case GDC::gdcYawMode::GYM_AZIMUTH:
     // implement azimuth to heading conversion if needed
     m_APT.rbCmd_dps = 0.0;
     break;
   case GDC::gdcYawMode::GYM_ACCEL:
-    m_APT.rbCmd_dps = proportionalControl(aptParams.gains.ny.K_p, m_GDC_obj.m_GDC.nyCmd_B_fps2, m_IMU_obj.m_IMU.states.specificForceY_fps2);
+    m_APT.rbCmd_dps = proportionalControl(aptParams.gains.ny.K_p, m_GDC_obj.m_GDC.nyCmd_B_fps2, m_IMU_obj.m_IMU.specificForceY_fps2);
     break;
   case GDC::gdcYawMode::GYM_YAWRATE:
     m_APT.rbCmd_dps = m_GDC_obj.m_GDC.yawRateCmd_dps;
@@ -242,7 +235,7 @@ void APT::yawMiddleLoop()
 
 void APT::yawInnerLoop()
 {
-  _yawError = m_APT.rbCmd_dps - m_IMU_obj.m_IMU.states.angularRateZ_dps;
+  _yawError = m_APT.rbCmd_dps - m_IMU_obj.m_IMU.angularRateZ_dps;
   if (aptParams.integratorOff_b)
   {
     _yawIntegralError = _yawError;
@@ -253,7 +246,7 @@ void APT::yawInnerLoop()
   }
   else if (m_APT.effectorOnLimit_b[2] && (C.sign(_yawEffectorCmdPrev) == C.sign(_yawError)))
   {
-    _yawIntegralError = (_yawEffectorCmdPrev / aptParams.gains.yawRate.K_d + m_IMU_obj.m_IMU.states.angularRateZ_dps) / aptParams.gains.yawRate.K_i;
+    _yawIntegralError = (_yawEffectorCmdPrev / aptParams.gains.yawRate.K_d + m_IMU_obj.m_IMU.angularRateZ_dps) / aptParams.gains.yawRate.K_i;
   }
   else
   {
@@ -263,7 +256,7 @@ void APT::yawInnerLoop()
   _xiYaw = _yawIntegralError * aptParams.gains.yawRate.K_i;
   m_APT.yawIntegralError = _yawIntegralError;
 
-  m_APT.yawEffectorCmd = proportionalControl(aptParams.gains.yawRate.K_d, _xiYaw, m_IMU_obj.m_IMU.states.angularRateZ_dps);
+  m_APT.yawEffectorCmd = proportionalControl(aptParams.gains.yawRate.K_d, _xiYaw, m_IMU_obj.m_IMU.angularRateZ_dps);
   _yawEffectorCmdPrev = m_APT.yawEffectorCmd;
 }
 
@@ -311,71 +304,7 @@ void APT::controlAllocation()
   }
 }
 
-void APT::applyLimits()
-{
-  for (int ii = 0; ii < _nEffectors; ii++)
-  {
-    // apply limits and offsets
-    if (m_APT.effectorCmd[ii] > aptParams.effectorLimitHi[ii])
-    {
-      m_APT.effectorCmd[ii] = aptParams.effectorLimitHi[ii];
-      m_APT.effectorOnLimit_b[ii] = true;
-    }
-    else if (m_APT.effectorCmd[ii] < aptParams.effectorLimitLo[ii])
-    {
-      m_APT.effectorCmd[ii] = aptParams.effectorLimitLo[ii];
-      m_APT.effectorOnLimit_b[ii] = true;
-    }
-    else
-    {
-      m_APT.effectorOnLimit_b[ii] = false;
-    }
-    m_APT.effectorCmd[ii] += aptParams.effectorOffset[ii];
-  }
-}
-
-void APT::setupEffectors()
-{
-  _nEffectors = static_cast<int>(sizeof(m_APT.effectorCmd) / sizeof(m_APT.effectorCmd[0]));
-  for (int ii = 0; ii < _nEffectors; ii++)
-  {
-    m_APT.effectorCmd[ii] = aptParams.effectorOffset[ii];
-  }
-
-  mapServos();
-
-  for (int ii = 0; ii < _nEffectors; ii++)
-  {
-    // attach servo to pin and initialize to offset position
-    _servos[ii].attach(aptParams.effectorPins[ii]);
-    _init_us = static_cast<int>((_servoCmd[ii] / aptParams.servoRange_d[ii]) *
-                                    (aptParams.muMax_us[ii] - aptParams.muMin_us[ii]) +
-                                aptParams.muMin_us[ii]);
-    _servos[ii].writeMicroseconds(_init_us);
-  }
-}
-
-void APT::setEffectors()
-{
-  // Compute pulse widths (microseconds) and write to servos (non-blocking)
-  for (int ii = 0; ii < _nEffectors; ii++)
-  {
-    _pulse_us = static_cast<int>((_servoCmd[ii] / aptParams.servoRange_d[ii]) *
-                                     (aptParams.muMax_us[ii] - aptParams.muMin_us[ii]) +
-                                 aptParams.muMin_us[ii]);
-    _servos[ii].writeMicroseconds(_pulse_us);
-  }
-}
-
 double APT::proportionalControl(double k_p, double cvc, double cv)
 {
   return k_p * (cvc - cv);
-}
-
-void APT::mapServos()
-{
-  for (int ii = 0; ii < _nEffectors; ii++)
-  {
-    _servoCmd[ii] = C.interpolate(aptParams.servoMappingBreakpoints, aptParams.servoMappingTable, m_APT.effectorCmd[ii], ii);
-  }
 }

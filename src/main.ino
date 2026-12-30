@@ -5,6 +5,7 @@
 #include "NAV/NAV.h"
 #include "GDC/GDC.h"
 #include "APT/APT.h"
+#include "AFC/AFC.h"
 #include "CFG/CFG.h"
 #include "TM/TM.h"
 
@@ -37,7 +38,8 @@ NAV nav(fcsParams.sampleRate_Hz, imu, gps);
 TST tst(fcsParams.sampleRate_Hz);
 MSN msn(fcsParams.sampleRate_Hz, tst, imu);
 GDC gdc(fcsParams.sampleRate_Hz, tst, msn);
-APT apt(fcsParams.sampleRate_Hz, tst, msn, gdc, imu);
+APT apt(fcsParams.sampleRate_Hz, tst, msn, gdc, imu, nav);
+AFC afc(apt);
 
 void setup()
 {
@@ -54,10 +56,10 @@ void setup()
   }
   serialPort.println("----- Starting TST -----");
   tst.begin();
-  serialPort.println("----- Starting MSN -----");
-  msn.begin();
   serialPort.println("----- Starting IMU -----");
   imu.begin();
+  serialPort.println("----- Starting MSN -----");
+  msn.begin();
   serialPort.println("----- Starting GPS -----");
   gps.begin();
   serialPort.println("----- Starting NAV -----");
@@ -66,6 +68,8 @@ void setup()
   gdc.begin();
   serialPort.println("----- Starting APT -----");
   apt.begin();
+  serialPort.println("----- Starting AFC -----");
+  afc.begin();
 
   dt_ms = static_cast<int>(1000 / fcsParams.sampleRate_Hz);
   dtSlow_ms = static_cast<int>(1000 / fcsParams.sampleRateLo_Hz);
@@ -80,10 +84,11 @@ void loop()
   if (now_ms >= nextTask_ms)
   {
     tst.step();
-    msn.step();
     imu.step();
+    msn.step();
     gdc.step();
     apt.step();
+    afc.step();
     gps.step();
     // nav.step();
     endTime_ms = millis();

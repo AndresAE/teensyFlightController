@@ -25,7 +25,7 @@ int main()
     msn.missionPhase_e = MSN::fcsMissionPhase::MSN_CRUISE;
     gdc.m_GDC.rollMode_e = GDC::gdcRollMode::GRM_ROLLRATE;
     gdc.m_GDC.rollRateCmd_dps = 10.0;
-    imu.m_IMU.states.angularRateX_dps = 2.0;
+    imu.m_IMU.angularRateX_dps = 2.0;
     apt.step();
     std::cout << "APT Roll Effector Command: " << apt.m_APT.rollEffectorCmd << "\n";
 

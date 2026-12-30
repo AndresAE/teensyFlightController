@@ -1,6 +1,7 @@
 #ifndef MSN_H
 #define MSN_H
 
+#include "../COMMON/include/cmn.hpp"
 #include "../TST/TST.h"
 #include "../IMU/IMU.h"
 #include "../CFG/CFG.h"
@@ -40,6 +41,8 @@ public:
 
 private:
     CFG cfg;
+    CMN C;
+
     const CFG::msnParams &msnParams = cfg.getMsnParams();
     int _nxTakeoffDebounceCount = 0;
     bool _busAttached_b = false;

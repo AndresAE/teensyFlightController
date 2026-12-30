@@ -40,13 +40,18 @@ void GDC::processGuidanceCommands()
   switch (m_GDC.rollMode_e)
   {
   case gdcRollMode::GRM_ROLL:
-    applyCommandLimits(m_GDC.rollCmd_d, gdcParams.rollCmdLimits_d[0], gdcParams.rollCmdLimits_d[1]);
+    m_GDC.rollCmd_d = C.clamp(m_GDC.rollCmd_d, gdcParams.rollCmdLimits_d[0],
+                             gdcParams.rollCmdLimits_d[1]);
     break;
   case gdcRollMode::GRM_ROLLRATE:
-    applyCommandLimits(m_GDC.rollRateCmd_dps, gdcParams.rollRateCmdLimits_dps[0], gdcParams.rollRateCmdLimits_dps[1]);
+    m_GDC.rollRateCmd_dps = C.clamp(m_GDC.rollRateCmd_dps,
+                                    gdcParams.rollRateCmdLimits_dps[0],
+                                    gdcParams.rollRateCmdLimits_dps[1]);
     break;
   case gdcRollMode::GRM_BANK:
-    applyCommandLimits(m_GDC.bankCmd_d, gdcParams.bankCmdLimits_d[0], gdcParams.bankCmdLimits_d[1]);
+    m_GDC.bankCmd_d = C.clamp(m_GDC.bankCmd_d,
+                              gdcParams.bankCmdLimits_d[0],
+                              gdcParams.bankCmdLimits_d[1]);
     break;
   case gdcRollMode::GRM_UNDEFINED:
     break;
@@ -55,19 +60,29 @@ void GDC::processGuidanceCommands()
   switch (m_GDC.pitchMode_e)
   {
   case gdcPitchMode::GPM_PITCH:
-    applyCommandLimits(m_GDC.pitchCmd_d, gdcParams.pitchCmdLimits_d[0], gdcParams.pitchCmdLimits_d[1]);
+    m_GDC.pitchCmd_d = C.clamp(m_GDC.pitchCmd_d,
+                               gdcParams.pitchCmdLimits_d[0],
+                               gdcParams.pitchCmdLimits_d[1]);
     break;
   case gdcPitchMode::GPM_FPA:
-    applyCommandLimits(m_GDC.fpaCmd_d, gdcParams.fpaCmdLimits_d[0], gdcParams.fpaCmdLimits_d[1]);
+    m_GDC.fpaCmd_d = C.clamp(m_GDC.fpaCmd_d,
+                             gdcParams.fpaCmdLimits_d[0],
+                             gdcParams.fpaCmdLimits_d[1]);
     break;
   case gdcPitchMode::GPM_ACCEL:
-    applyCommandLimits(m_GDC.nzCmd_B_fps2, gdcParams.nzCmdLimits_B_fps2[0], gdcParams.nzCmdLimits_B_fps2[1]);
+    m_GDC.nzCmd_B_fps2 = C.clamp(m_GDC.nzCmd_B_fps2,
+                                gdcParams.nzCmdLimits_B_fps2[0],
+                                gdcParams.nzCmdLimits_B_fps2[1]);
     break;
   case gdcPitchMode::GPM_ALTITUDE:
-    applyCommandLimits(m_GDC.altitudeCmd_ft, gdcParams.altitudeCmdLimits_ft[0], gdcParams.altitudeCmdLimits_ft[1]);
+    m_GDC.altitudeCmd_ft = C.clamp(m_GDC.altitudeCmd_ft,
+                                   gdcParams.altitudeCmdLimits_ft[0],
+                                   gdcParams.altitudeCmdLimits_ft[1]);
     break;
   case gdcPitchMode::GPM_PITCHRATE:
-    applyCommandLimits(m_GDC.pitchRateCmd_dps, gdcParams.pitchRateCmdLimits_dps[0], gdcParams.pitchRateCmdLimits_dps[1]);
+    m_GDC.pitchRateCmd_dps = C.clamp(m_GDC.pitchRateCmd_dps,
+                                     gdcParams.pitchRateCmdLimits_dps[0],
+                                     gdcParams.pitchRateCmdLimits_dps[1]);
     break;
   case gdcPitchMode::GPM_UNDEFINED:
     break;
@@ -76,30 +91,27 @@ void GDC::processGuidanceCommands()
   switch (m_GDC.yawMode_e)
   {
   case gdcYawMode::GYM_HEADING:
-    applyCommandLimits(m_GDC.headingCmd_d, gdcParams.headingCmdLimits_d[0], gdcParams.headingCmdLimits_d[1]);
+    m_GDC.headingCmd_d = C.clamp(m_GDC.headingCmd_d,
+                                 gdcParams.headingCmdLimits_d[0],
+                                 gdcParams.headingCmdLimits_d[1]);
     break;
   case gdcYawMode::GYM_AZIMUTH:
-    applyCommandLimits(m_GDC.azimuthCmd_d, gdcParams.azimuthCmdLimits_d[0], gdcParams.azimuthCmdLimits_d[1]);
+    m_GDC.azimuthCmd_d = C.clamp(m_GDC.azimuthCmd_d,
+                                 gdcParams.azimuthCmdLimits_d[0],
+                                 gdcParams.azimuthCmdLimits_d[1]);
     break;
   case gdcYawMode::GYM_ACCEL:
-    applyCommandLimits(m_GDC.nyCmd_B_fps2, gdcParams.nyCmdLimits_B_fps2[0], gdcParams.nyCmdLimits_B_fps2[1]);
+    m_GDC.nyCmd_B_fps2 = C.clamp(m_GDC.nyCmd_B_fps2,
+                                 gdcParams.nyCmdLimits_B_fps2[0],
+                                 gdcParams.nyCmdLimits_B_fps2[1]);
     break;
   case gdcYawMode::GYM_YAWRATE:
-    applyCommandLimits(m_GDC.yawRateCmd_dps, gdcParams.yawRateCmdLimits_dps[0], gdcParams.yawRateCmdLimits_dps[1]);
+    m_GDC.yawRateCmd_dps = C.clamp(m_GDC.yawRateCmd_dps,
+                                   gdcParams.yawRateCmdLimits_dps[0],
+                                   gdcParams.yawRateCmdLimits_dps[1]);
     break;
   case gdcYawMode::GYM_UNDEFINED:
     break;
   }
 }
 
-void GDC::applyCommandLimits(double value, double minLimit, double maxLimit)
-{
-  if (value < minLimit)
-  {
-    value = minLimit;
-  }
-  else if (value > maxLimit)
-  {
-    value = maxLimit;
-  }
-}

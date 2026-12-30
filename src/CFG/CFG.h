@@ -1,6 +1,7 @@
 #ifndef CFG_H
 #define CFG_H
 #include "../COMMON/include/cmn.hpp"
+#include "../TST/modes.hpp"
 
 class CFG
 {
@@ -35,7 +36,11 @@ public:
     };
     struct tstParams
     {
-        int controlInPins[5] = {2, 3, 4, 5, 6};        // roll, pitch, yaw, throttle
+        rollModeEnum rollMode_e = rollRateCmd;
+        pitchModeEnum pitchMode_e = nzCmd;
+        yawModeEnum yawMode_e = nyCmd;
+        velocityModeEnum velocityMode_e = throttleCmd;
+        int controlInPins[5] = {2, 3, 4, 5, 6};        // roll, pitch, yaw, throttle, direct mode
         int controlInTimeOut_us = 25000;               // 25 ms timeout
         int muMax_us[5] = {1900, 1900, 2000, 1900, 2}; // microseconds
         int muMin_us[5] = {1100, 1100, 1000, 1100, 0}; // microseconds
@@ -96,25 +101,24 @@ public:
     {
         int imu_baud = 115200;
         int boot_time_ms = 3000;
-        int nInit = 100;
         double accel_LSB = 0.00981;
         double gyro_LSB = 0.0625;
         double xRot_d = 180.0;
         double yRot_d = 0.0;
         double zRot_d = -90.0;
-        double cutoffAx_Hz = 5.0;
-        double cutoffAy_Hz = 5.0;
-        double cutoffAz_Hz = 5.0;
-        double cutoffGx_Hz = 5.0;
-        double cutoffGy_Hz = 5.0;
-        double cutoffGz_Hz = 5.0;
+        double cutoffAx_Hz = 10.0;
+        double cutoffAy_Hz = 10.0;
+        double cutoffAz_Hz = 10.0;
+        double cutoffGx_Hz = 10.0;
+        double cutoffGy_Hz = 10.0;
+        double cutoffGz_Hz = 10.0;
     };
     struct gpsParams
     {
         int gps_baud = 9600;
         int boot_time_ms = 2000;
         double dt_gps_s = 0.25;
-        double cutoff_Hz = 0.5;
+        double cutoff_Hz = 5.0;
         int min_satellites = 6;
         double max_hdop = 1.5;
     };

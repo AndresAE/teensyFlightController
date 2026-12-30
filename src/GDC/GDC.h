@@ -1,11 +1,10 @@
 #ifndef GDC_H
 #define GDC_H
 
-#include <Arduino.h>
+#include "../COMMON/include/cmn.hpp"
 #include "../TST/TST.h"
 #include "../MSN/MSN.h"
 #include "../CFG/CFG.h"
-#include "Wire.h"
 
 class GDC
 {
@@ -20,7 +19,6 @@ public:
   void step();
   void getTestInputs();
   void processGuidanceCommands();
-  void applyCommandLimits(double value, double minLimit, double maxLimit);
 
   enum gdcRollMode
   {
@@ -76,6 +74,7 @@ public:
   MSN &m_MSN_obj;
 
 private:
+  CMN C;
   CFG cfg;
 
   CFG::gdcParams gdcParams = cfg.getGdcParams();

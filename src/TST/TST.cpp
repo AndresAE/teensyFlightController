@@ -131,7 +131,7 @@ void TST::processControlInputs()
 void TST::assignChannels()
 {
 
-  switch (rollMode_e)
+  switch (tstParams.rollMode_e)
   {
   case rollCmd:
     m_TST.rollRateCmd_dps = m_TST.controlIn[0];
@@ -147,7 +147,7 @@ void TST::assignChannels()
     break;
   }
 
-  switch (pitchMode_e)
+  switch (tstParams.pitchMode_e)
   {
   case pitchCmd:
     m_TST.pitchCmd_d = m_TST.controlIn[1];
@@ -175,7 +175,7 @@ void TST::assignChannels()
     break;
   }
 
-  switch (yawMode_e)
+  switch (tstParams.yawMode_e)
   {
   case headingCmd:
     m_TST.headingCmd_d = m_TST.controlIn[2];
@@ -209,7 +209,7 @@ void TST::assignChannels()
     break;
   }
 
-  switch (velocityMode_e)
+  switch (tstParams.velocityMode_e)
   {
   case throttleCmd:
     m_TST.throttleCmd_pct = m_TST.controlIn[3];
