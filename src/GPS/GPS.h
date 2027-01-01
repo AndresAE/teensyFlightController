@@ -11,8 +11,8 @@
 constexpr uint8_t UBX_DISABLE_GLL[] = {
     0xB5, 0x62, 0x06, 0x01, 0x08, 0x00, 0xF0, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0A, 0x2B};
 
-constexpr uint8_t UBX_DISABLE_GSA[] = {
-    0xB5, 0x62, 0x06, 0x01, 0x08, 0x00, 0xF0, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0B, 0x2C};
+constexpr uint8_t UBX_ENABLE_GSA[] = {
+    0xB5, 0x62, 0x06, 0x01, 0x08, 0x00, 0xF0, 0x02, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x2D};
 
 constexpr uint8_t UBX_DISABLE_GSV[] = {
     0xB5, 0x62, 0x06, 0x01, 0x08, 0x00, 0xF0, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x0C, 0x2D};
@@ -76,13 +76,15 @@ public:
         int fixQuality;
         int nSatellites;
         double hdop;
+        double pdop;
+        double vdop;
         bool velocityValid_b;
     };
 
     busLLA m_LLA = {0.0, 0.0, 0.0};
     busEcef m_ECEF = {0.0, 0.0, 0.0};
     busvEcef m_vECEF = {0.0, 0.0, 0.0};
-    busGPS m_GPS = {m_LLA, m_ECEF, m_vECEF, 0.0, 0, 0, 0.0, false};
+    busGPS m_GPS = {m_LLA, m_ECEF, m_vECEF, 0.0, 0, 0, 0.0, 0.0, 0.0, false};
 
 private:
     common::Conversions V;
@@ -91,7 +93,7 @@ private:
 
     const int _sendUBXDelay_ms = 50;
     char _c;
-    String _fields[15];
+    String _fields[18];
     int _index;
     int _dotIndex;
     int _degLength;
@@ -111,6 +113,7 @@ private:
     double convertToDecimalDegrees(String raw, String dir);
     void splitNMEA(String s, String *fields, int maxFields);
     void processGNGGA(String s);
+    void processGSA(String s);
     void sendUBX(const uint8_t *msg, uint8_t len);
 };
 

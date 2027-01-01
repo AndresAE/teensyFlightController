@@ -48,6 +48,8 @@ struct __attribute__((packed)) busGpsTM
     double vECEF_Y_fps;
     double vECEF_Z_fps;
     double hdop;
+    double pdop;
+    double vdop;
     int8_t fixQual;
     int8_t nSatellites;
 };
@@ -74,6 +76,7 @@ struct __attribute__((packed)) busTM
     struct busTimeTM timeTM;
     struct busMsnTM msnTM;
     struct busImuTM imuTM;
+    struct busGpsTM gpsTM;
     struct busGdcTM gdcTM;
     struct busAptTM aptTM;
     uint16_t crc;

@@ -16,8 +16,8 @@ public:
 
   int sampleRate_Hz;
   double dt_s;
-  double integralError = 0.0;
   double rotationalPseudoEffector[3];
+  double rotationalPseudoEffectorActual[3];
   double translationalPseudoEffector[3];
 
   // public methods
@@ -37,6 +37,8 @@ public:
   void speedMiddleLoop();
   void speedInnerLoop();
   void controlAllocation();
+  void applyLimits();
+  void calculateRealizedRotationalPseudoEffector();
 
   struct busAPT
   {
@@ -52,9 +54,9 @@ public:
     double axialEffectorCmd;
     double lateralEffectorCmd;
     double normalEffectorCmd;
-    double rollIntegralError;
-    double pitchIntegralError;
-    double yawIntegralError;
+    double rollIntegralError = 0.0;
+    double pitchIntegralError = 0.0;
+    double yawIntegralError = 0.0;
     bool effectorOnLimit_b[CFG::aptParams::nEffector] = {false};
     double effectorCmd[CFG::aptParams::nEffector];
   };
@@ -79,12 +81,6 @@ private:
   bool _resetRollIntegral_b = false;
   bool _resetPitchIntegral_b = false;
   bool _resetYawIntegral_b = false;
-  double _rollIntegralError = 0.0;
-  double _pitchIntegralError = 0.0;
-  double _yawIntegralError = 0.0;
-  double _rollError = 0.0;
-  double _pitchError = 0.0;
-  double _yawError = 0.0;
   double _xiRoll = 0.0;
   double _xiPitch = 0.0;
   double _xiYaw = 0.0;

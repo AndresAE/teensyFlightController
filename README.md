@@ -51,5 +51,4 @@
 - [ ] 6DOF APT
 - [x] Split out AFC
 - [ ] unify mode selection in GDC/TST
-- [ ] fix APT antiwindup
-- [ ] 
+- [x] fix APT antiwindup

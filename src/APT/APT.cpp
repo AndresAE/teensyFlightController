@@ -41,6 +41,9 @@ void APT::step()
 
     controlAllocation();
   }
+
+  applyLimits();
+  calculateRealizedRotationalPseudoEffector();
 }
 
 void APT::evalRoll()
@@ -111,38 +114,21 @@ void APT::rollMiddleLoop()
 
 void APT::rollInnerLoop()
 {
-  _rollError = m_APT.pbCmd_dps - m_IMU_obj.m_IMU.angularRateX_dps;
   if (aptParams.integratorOff_b)
   {
-    _rollIntegralError = m_APT.pbCmd_dps;
-    _xiRoll = _rollIntegralError * aptParams.gains.rollRate.K_i;
-    m_APT.rollEffectorCmd = _xiRoll +
-                            aptParams.gains.rollRate.K_p * _rollError;
-  }
-  else
-  {
-    double rollEffectorRealized = _rollEffectorCmdPrev;
-    if (m_APT.effectorOnLimit_b[0])
-    {
-      rollEffectorRealized = C.clamp(
-          _rollEffectorCmdPrev,
-          aptParams.effectorLimitLo[0],
-          aptParams.effectorLimitHi[0]);
-    }
-
-    m_APT.rollEffectorCmd =
-        C.proportionalIntegralAntiwindupControl(
-            aptParams.gains.rollRate.K_p,
-            aptParams.gains.rollRate.K_i,
-            aptParams.gains.rollRate.k_antiWindup,
-            _rollError, 0.0, dt_s,
-            rollEffectorRealized, _rollEffectorCmdPrev,
-            _xiRoll, _resetRollIntegral_b);
-    _rollIntegralError = C.protectedDivide(
-        _xiRoll, aptParams.gains.rollRate.K_i);
+    _resetRollIntegral_b = true;
   }
 
-  m_APT.rollIntegralError = _rollIntegralError;
+  m_APT.rollEffectorCmd = C.proportionalIntegralAntiwindupControl(
+      aptParams.gains.rollRate.K_p,
+      aptParams.gains.rollRate.K_i,
+      aptParams.gains.rollRate.k_antiWindup,
+      m_APT.pbCmd_dps, m_IMU_obj.m_IMU.angularRateX_dps, dt_s,
+      rotationalPseudoEffectorActual[0], _rollEffectorCmdPrev,
+      _xiRoll, _resetRollIntegral_b);
+
+  m_APT.rollIntegralError = C.protectedDivide(
+      _xiRoll, aptParams.gains.rollRate.K_i);
   _rollEffectorCmdPrev = m_APT.rollEffectorCmd;
 }
 
@@ -185,41 +171,21 @@ void APT::pitchMiddleLoop()
 
 void APT::pitchInnerLoop()
 {
-  _pitchError = m_APT.qbCmd_dps - m_IMU_obj.m_IMU.angularRateY_dps;
   if (aptParams.integratorOff_b)
   {
-    _pitchIntegralError = m_APT.qbCmd_dps;
-    _xiPitch = _pitchIntegralError * aptParams.gains.pitchRate.K_i;
-    m_APT.pitchEffectorCmd =
-        aptParams.gains.pitchRate.K_d *
-        (_xiPitch - m_IMU_obj.m_IMU.angularRateY_dps);
-  }
-  else
-  {
-    double pitchEffectorRealized = _pitchEffectorCmdPrev;
-    if (m_APT.effectorOnLimit_b[1])
-    {
-      pitchEffectorRealized = C.clamp(
-          _pitchEffectorCmdPrev,
-          aptParams.effectorLimitLo[1],
-          aptParams.effectorLimitHi[1]);
-    }
-
-    _xiPitch = C.proportionalIntegralAntiwindupControl(
-        0.0,
-        aptParams.gains.pitchRate.K_i,
-        aptParams.gains.pitchRate.k_antiWindup,
-        _pitchError, 0.0, dt_s,
-        pitchEffectorRealized, _pitchEffectorCmdPrev,
-        _xiPitch, _resetPitchIntegral_b);
-    _pitchIntegralError = C.protectedDivide(
-        _xiPitch, aptParams.gains.pitchRate.K_i);
-    m_APT.pitchEffectorCmd =
-        aptParams.gains.pitchRate.K_d *
-        (_xiPitch - m_IMU_obj.m_IMU.angularRateY_dps);
+    _resetPitchIntegral_b = true;
   }
 
-  m_APT.pitchIntegralError = _pitchIntegralError;
+  m_APT.pitchEffectorCmd = C.proportionalIntegralAntiwindupControl(
+      aptParams.gains.pitchRate.K_p,
+      aptParams.gains.pitchRate.K_i,
+      aptParams.gains.pitchRate.k_antiWindup,
+      m_APT.qbCmd_dps, m_IMU_obj.m_IMU.angularRateY_dps, dt_s,
+      rotationalPseudoEffectorActual[1], _pitchEffectorCmdPrev,
+      _xiPitch, _resetPitchIntegral_b);
+
+  m_APT.pitchIntegralError = C.protectedDivide(
+      _xiPitch, aptParams.gains.pitchRate.K_i);
   _pitchEffectorCmdPrev = m_APT.pitchEffectorCmd;
 }
 
@@ -258,41 +224,21 @@ void APT::yawMiddleLoop()
 
 void APT::yawInnerLoop()
 {
-  _yawError = m_APT.rbCmd_dps - m_IMU_obj.m_IMU.angularRateZ_dps;
   if (aptParams.integratorOff_b)
   {
-    _yawIntegralError = _yawError;
-    _xiYaw = _yawIntegralError * aptParams.gains.yawRate.K_i;
-    m_APT.yawEffectorCmd =
-        aptParams.gains.yawRate.K_d *
-        (_xiYaw - m_IMU_obj.m_IMU.angularRateZ_dps);
-  }
-  else
-  {
-    double yawEffectorRealized = _yawEffectorCmdPrev;
-    if (m_APT.effectorOnLimit_b[2])
-    {
-      yawEffectorRealized = C.clamp(
-          _yawEffectorCmdPrev,
-          aptParams.effectorLimitLo[2],
-          aptParams.effectorLimitHi[2]);
-    }
-
-    _xiYaw = C.proportionalIntegralAntiwindupControl(
-        0.0,
-        aptParams.gains.yawRate.K_i,
-        aptParams.gains.yawRate.k_antiWindup,
-        _yawError, 0.0, dt_s,
-        yawEffectorRealized, _yawEffectorCmdPrev,
-        _xiYaw, _resetYawIntegral_b);
-    _yawIntegralError = C.protectedDivide(
-        _xiYaw, aptParams.gains.yawRate.K_i);
-    m_APT.yawEffectorCmd =
-        aptParams.gains.yawRate.K_d *
-        (_xiYaw - m_IMU_obj.m_IMU.angularRateZ_dps);
+    _resetYawIntegral_b = true;
   }
 
-  m_APT.yawIntegralError = _yawIntegralError;
+  m_APT.yawEffectorCmd = C.proportionalIntegralAntiwindupControl(
+      aptParams.gains.yawRate.K_p,
+      aptParams.gains.yawRate.K_i,
+      aptParams.gains.yawRate.k_antiWindup,
+      m_APT.rbCmd_dps, m_IMU_obj.m_IMU.angularRateZ_dps, dt_s,
+      rotationalPseudoEffectorActual[2], _yawEffectorCmdPrev,
+      _xiYaw, _resetYawIntegral_b);
+
+  m_APT.yawIntegralError = C.protectedDivide(
+      _xiYaw, aptParams.gains.yawRate.K_i);
   _yawEffectorCmdPrev = m_APT.yawEffectorCmd;
 }
 
@@ -336,6 +282,42 @@ void APT::controlAllocation()
     for (int jj = 0; jj < _nTranslationalAxes; jj++)
     {
       m_APT.effectorCmd[ii] += aptParams.mixingRatioTranslational[ii][jj] * translationalPseudoEffector[jj];
+    }
+  }
+}
+
+void APT::applyLimits()
+{
+  for (int ii = 0; ii < _nEffectors; ++ii)
+  {
+    double &command = m_APT.effectorCmd[ii];
+    if (command > aptParams.effectorLimitHi[ii])
+    {
+      command = aptParams.effectorLimitHi[ii];
+      m_APT.effectorOnLimit_b[ii] = true;
+    }
+    else if (command < aptParams.effectorLimitLo[ii])
+    {
+      command = aptParams.effectorLimitLo[ii];
+      m_APT.effectorOnLimit_b[ii] = true;
+    }
+    else
+    {
+      m_APT.effectorOnLimit_b[ii] = false;
+    }
+    command += aptParams.effectorOffset[ii];
+  }
+}
+
+void APT::calculateRealizedRotationalPseudoEffector()
+{
+  for (int jj = 0; jj < _nRotationalAxes; ++jj)
+  {
+    rotationalPseudoEffectorActual[jj] = 0.0;
+    for (int ii = 0; ii < _nEffectors; ++ii)
+    {
+      const double effectorCommand = m_APT.effectorCmd[ii] - aptParams.effectorOffset[ii];
+      rotationalPseudoEffectorActual[jj] += aptParams.mixingRatioRotational[ii][jj] * effectorCommand;
     }
   }
 }

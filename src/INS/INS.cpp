@@ -108,9 +108,9 @@ void INS::updateTransformations()
 void INS::updateNED_rate()
 {
     // update
-    _wGE_G_rps.m[0][0] = 0.0;
-    _wGE_G_rps.m[1][0] = 0.0;
-    _wGE_G_rps.m[2][0] = 0.0;
+    _wGE_G_rps.m[0][0] = _vBE_G_fps.m[1][0] / (E.primeVerticalRadiusOfCurvature(_LLA_ddft.m[0][0]) + _LLA_ddft.m[2][0]) * C.cos(V.deg2rad(_LLA_ddft.m[0][0]));
+    _wGE_G_rps.m[1][0] = -_vBE_G_fps.m[0][0] / (E.meridionalRadiusOfCurvature(_LLA_ddft.m[0][0]) + _LLA_ddft.m[2][0]);
+    _wGE_G_rps.m[2][0] = -_vBE_G_fps.m[1][0] * C.tan(V.deg2rad(_LLA_ddft.m[0][0])) / (E.primeVerticalRadiusOfCurvature(_LLA_ddft.m[0][0]) + _LLA_ddft.m[2][0]) * C.cos(V.deg2rad(_LLA_ddft.m[0][0]));
 }
 
 void INS::updateFictitiousForces()
@@ -123,10 +123,8 @@ void INS::updateFictitiousForces()
 
 void INS::updateGravity()
 {
-    // update
-    _g_G_fps2.m[0][0] = 0.0;
-    _g_G_fps2.m[1][0] = 0.0;
-    _g_G_fps2.m[2][0] = E.GRAVITY_fps2;
+    _g_E_fps2 = E.accelerationDueToGravity(_rBE_E_ft);
+    _g_G_fps2 = C.matrixMultiply(_ecef2nedMatrix, _g_E_fps2);
 }
 
 void INS::updateOutput()

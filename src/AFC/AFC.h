@@ -23,7 +23,6 @@ private:
   double _servoCmd[CFG::aptParams::nEffector];
   Servo _servos[CFG::aptParams::nEffector];
 
-  void applyLimits();
   void mapServos();
   void setEffectors();
 };

@@ -35,7 +35,7 @@ void GPS::begin()
   configureLowPass(_filterVz, gpsParams.cutoff_Hz);
 
   sendUBX(UBX_DISABLE_GLL, sizeof(UBX_DISABLE_GLL));
-  sendUBX(UBX_DISABLE_GSA, sizeof(UBX_DISABLE_GSA));
+  sendUBX(UBX_ENABLE_GSA, sizeof(UBX_ENABLE_GSA));
   sendUBX(UBX_DISABLE_GSV, sizeof(UBX_DISABLE_GSV));
   sendUBX(UBX_DISABLE_RMC, sizeof(UBX_DISABLE_RMC));
   sendUBX(UBX_DISABLE_VTG, sizeof(UBX_DISABLE_VTG));
@@ -57,7 +57,7 @@ void GPS::step()
 {
   _velocityValid_b = false;
   processInputs();
-  gpsGood_b = m_GPS.nSatellites >= gpsParams.min_satellites && m_GPS.hdop <= gpsParams.max_hdop;
+  gpsGood_b = (m_GPS.nSatellites >= gpsParams.min_satellites) && (m_GPS.hdop <= gpsParams.max_hdop);
 
   if (gpsGood_b && (m_GPS.timeStamp_s - _timeStampPrev_s) > 0.0)
   {
@@ -86,6 +86,10 @@ void GPS::processInputs()
       {
         processGNGGA(sentence);
       }
+      else if (sentence.startsWith("$GPGSA") || sentence.startsWith("$GNGSA"))
+      {
+        processGSA(sentence);
+      }
       sentence = "";
     }
     else
@@ -113,15 +117,23 @@ void GPS::processGNGGA(String s)
   const CMN::matrix ecef = E.lla2ecef(lla);
   m_ECEF = {ecef.m[0][0], ecef.m[1][0], ecef.m[2][0]};
 
-  m_GPS = {
-      m_LLA,
-      m_ECEF,
-      m_vECEF,
-      _fields[1].toFloat(),
-      _fields[6].toInt(),
-      _fields[7].toInt(),
-      _fields[8].toFloat(),
-      _velocityValid_b};
+  m_GPS.lla_ddft = m_LLA;
+  m_GPS.ecef_ft = m_ECEF;
+  m_GPS.vBE_E_fps = m_vECEF;
+  m_GPS.timeStamp_s = _fields[1].toFloat();
+  m_GPS.fixQuality = _fields[6].toInt();
+  m_GPS.nSatellites = _fields[7].toInt();
+  m_GPS.hdop = _fields[8].toFloat();
+  m_GPS.velocityValid_b = _velocityValid_b;
+}
+
+void GPS::processGSA(String s)
+{
+  splitNMEA(s, _fields, 18);
+
+  m_GPS.pdop = _fields[15].toFloat();
+  m_GPS.hdop = _fields[16].toFloat();
+  m_GPS.vdop = _fields[17].toFloat();
 }
 
 void GPS::splitNMEA(String s, String *fields, int maxFields)

@@ -80,6 +80,7 @@ private:
     CMN::matrix _LLA_ddft = {3, 1, {0, 0, 0}};
     CMN::matrix _fBI_B_fps2 = {3, 1, {0, 0, 0}};
     CMN::matrix _fBI_G_fps2 = {3, 1, {0, 0, 0}};
+    CMN::matrix _g_E_fps2 = {3, 1, {0, 0, 0}};
     CMN::matrix _g_G_fps2 = {3, 1, {0, 0, 0}};
     CMN::matrix _aBI_G_fps2 = {3, 1, {0, 0, 0}};
     CMN::matrix _aBE_G_fps2 = {3, 1, {0, 0, 0}};

@@ -22,32 +22,8 @@ void AFC::begin()
 
 void AFC::step()
 {
-  applyLimits();
   mapServos();
   setEffectors();
-}
-
-void AFC::applyLimits()
-{
-  for (int ii = 0; ii < CFG::aptParams::nEffector; ++ii)
-  {
-    double &command = m_APT_obj.m_APT.effectorCmd[ii];
-    if (command > aptParams.effectorLimitHi[ii])
-    {
-      command = aptParams.effectorLimitHi[ii];
-      m_APT_obj.m_APT.effectorOnLimit_b[ii] = true;
-    }
-    else if (command < aptParams.effectorLimitLo[ii])
-    {
-      command = aptParams.effectorLimitLo[ii];
-      m_APT_obj.m_APT.effectorOnLimit_b[ii] = true;
-    }
-    else
-    {
-      m_APT_obj.m_APT.effectorOnLimit_b[ii] = false;
-    }
-    command += aptParams.effectorOffset[ii];
-  }
 }
 
 void AFC::mapServos()
