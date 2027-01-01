@@ -6,12 +6,12 @@
 #include "../MSN/MSN.h"
 #include "../IMU/IMU.h"
 #include "../GPS/GPS.h"
-#include "../NAV/NAV.h"
+#include "../INS/INS.h"
 #include "../GDC/GDC.h"
 #include "../APT/APT.h"
 
-void printStatus(Stream &serialPort, int now_ms, int endTime_ms, TST &tst, MSN &msn, IMU &imu, GPS &gps, NAV &nav, GDC &gdc, APT &apt);
-void printStatusRaw(Stream &serialPort, int now_ms, int endTime_ms, TST &tst, MSN &msn, IMU &imu, GPS &gps, NAV &nav, GDC &gdc, APT &apt);
+void printStatus(Stream &serialPort, int now_ms, int endTime_ms, TST &tst, MSN &msn, IMU &imu, GPS &gps, INS &ins, GDC &gdc, APT &apt);
+void printStatusRaw(Stream &serialPort, int now_ms, int endTime_ms, TST &tst, MSN &msn, IMU &imu, GPS &gps, INS &ins, GDC &gdc, APT &apt);
 uint16_t calculateCRC(const uint8_t *data, size_t length);
 
 struct __attribute__((packed)) busTimeTM

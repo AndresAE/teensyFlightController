@@ -75,12 +75,12 @@ void IMU::processStatesRaw()
   rotateRaw();
 
   m_StatesRaw = {
-      _gxRaw * imuParams.gyro_LSB,
-      _gyRaw * imuParams.gyro_LSB,
-      _gzRaw * imuParams.gyro_LSB,
-      _axRaw,
-      _ayRaw,
-      _azRaw};
+      static_cast<double>(_gxRaw) * imuParams.gyro_LSB,
+      static_cast<double>(_gyRaw) * imuParams.gyro_LSB,
+      static_cast<double>(_gzRaw) * imuParams.gyro_LSB,
+      static_cast<double>(_axRaw) * imuParams.accel_LSB,
+      static_cast<double>(_ayRaw) * imuParams.accel_LSB,
+      static_cast<double>(_azRaw) * imuParams.accel_LSB};
 }
 
 void IMU::rotateRaw()

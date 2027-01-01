@@ -29,11 +29,11 @@
 - [x] kalman filter for bad intermittent GPS
 - [x] 'Direct' law for GDC commands
 - [x] consistent matrix naming in common
-- [ ] check transformation math NAV
+- [x] check transformation math NAV
 - [x] check lla2ecef and ecef2lla math in common
-- [ ] minimize instances of variables in nav
+- [x] minimize instances of variables in nav
 - [x] fix method instance issue
-- [ ] fix NAV alignment, add attitude
+- [x] fix NAV alignment, add attitude
 - [x] APT three loop
 - [x] filtered deriv
 - [x] anti windup
@@ -51,3 +51,5 @@
 - [ ] 6DOF APT
 - [x] Split out AFC
 - [ ] unify mode selection in GDC/TST
+- [ ] fix APT antiwindup
+- [ ] 

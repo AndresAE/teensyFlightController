@@ -2,7 +2,7 @@
 
 char buf[32];
 
-void printStatus(Stream &serialPort, int now_ms, int endTime_ms, TST &tst, MSN &msn, IMU &imu, GPS &gps, NAV &nav, GDC &gdc, APT &apt)
+void printStatus(Stream &serialPort, int now_ms, int endTime_ms, TST &tst, MSN &msn, IMU &imu, GPS &gps, INS &ins, GDC &gdc, APT &apt)
 {
     // print status to serial port (grouped to reduce calls)
 
@@ -55,11 +55,11 @@ void printStatus(Stream &serialPort, int now_ms, int endTime_ms, TST &tst, MSN &
         s += ", gz_dps=";
         s += String(imu.m_IMU.angularRateZ_dps);
         s += ", roll_d=";
-        s += String(nav.m_NAV.roll_d);
+        s += String(ins.m_INS.roll_d);
         s += ", pitch_d=";
-        s += String(nav.m_NAV.pitch_d);
+        s += String(ins.m_INS.pitch_d);
         s += ", yaw_d=";
-        s += String(nav.m_NAV.yaw_d);
+        s += String(ins.m_INS.yaw_d);
         serialPort.println(s);
     }
 
@@ -99,16 +99,16 @@ void printStatus(Stream &serialPort, int now_ms, int endTime_ms, TST &tst, MSN &
         serialPort.println(s);
     }
 
-    // nav block
+    // ins block
     {
         String s;
         s.reserve(160);
-        s += "nav: uB_fps=";
-        s += String(nav.m_NAV.u_fps2);
+        s += "ins: uB_fps=";
+        s += String(ins.m_INS.u_fps2);
         s += ", vB_fps=";
-        s += String(nav.m_NAV.v_fps2);
+        s += String(ins.m_INS.v_fps2);
         s += ", wB_fps=";
-        s += String(nav.m_NAV.w_fps2);
+        s += String(ins.m_INS.w_fps2);
         serialPort.println(s);
     }
 
@@ -188,7 +188,7 @@ void printStatus(Stream &serialPort, int now_ms, int endTime_ms, TST &tst, MSN &
     }
 }
 
-void printStatusRaw(Stream &serialPort, int now_ms, int endTime_ms, TST &tst, MSN &msn, IMU &imu, GPS &gps, NAV &nav, GDC &gdc, APT &apt)
+void printStatusRaw(Stream &serialPort, int now_ms, int endTime_ms, TST &tst, MSN &msn, IMU &imu, GPS &gps, INS &ins, GDC &gdc, APT &apt)
 {
     busTM tmOut;
     tmOut.header = 0xABCD;
@@ -202,9 +202,9 @@ void printStatusRaw(Stream &serialPort, int now_ms, int endTime_ms, TST &tst, MS
     tmOut.imuTM.gx_dps = imu.m_IMU.angularRateX_dps;
     tmOut.imuTM.gy_dps = imu.m_IMU.angularRateY_dps;
     tmOut.imuTM.gz_dps = imu.m_IMU.angularRateZ_dps;
-    tmOut.imuTM.roll_d = nav.m_NAV.roll_d;
-    tmOut.imuTM.pitch_d = nav.m_NAV.pitch_d;
-    tmOut.imuTM.yaw_d = nav.m_NAV.yaw_d;
+    tmOut.imuTM.roll_d = ins.m_INS.roll_d;
+    tmOut.imuTM.pitch_d = ins.m_INS.pitch_d;
+    tmOut.imuTM.yaw_d = ins.m_INS.yaw_d;
     // tmOut.gpsTM.timeStamp_s = gps.m_GPS.timeStamp_s;
     // tmOut.gpsTM.latG_d = gps.m_GPS.lla_ddft.latG_d;
     // tmOut.gpsTM.lon_d = gps.m_GPS.lla_ddft.lon_d;

@@ -6,13 +6,13 @@
 #include "../MSN/MSN.h"
 #include "../GDC/GDC.h"
 #include "../IMU/IMU.h"
-#include "../NAV/NAV.h"
+#include "../INS/INS.h"
 #include "../CFG/CFG.h"
 
 class APT
 {
 public:
-  APT(int sampleRate_Hz, TST &tst, MSN &msn, GDC &gdc, IMU &imu, NAV &nav);
+  APT(int sampleRate_Hz, TST &tst, MSN &msn, GDC &gdc, IMU &imu, INS &ins);
 
   int sampleRate_Hz;
   double dt_s;
@@ -37,7 +37,6 @@ public:
   void speedMiddleLoop();
   void speedInnerLoop();
   void controlAllocation();
-  double proportionalControl(double k_p, double cvc, double cv);
 
   struct busAPT
   {
@@ -66,7 +65,7 @@ public:
   MSN &m_MSN_obj;
   GDC &m_GDC_obj;
   IMU &m_IMU_obj;
-  NAV &m_NAV_obj;
+  INS &m_INS_obj;
 
 private:
   CMN C;
@@ -86,19 +85,12 @@ private:
   double _rollError = 0.0;
   double _pitchError = 0.0;
   double _yawError = 0.0;
-  double _rollErrorPrev = 0.0;
-  double _pitchErrorPrev = 0.0;
-  double _yawErrorPrev = 0.0;
-  double _xiRoll;
-  double _xiPitch;
-  double _xiYaw;
+  double _xiRoll = 0.0;
+  double _xiPitch = 0.0;
+  double _xiYaw = 0.0;
   double _rollEffectorCmdPrev = 0;
   double _pitchEffectorCmdPrev = 0;
   double _yawEffectorCmdPrev = 0;
-  double _rollEffectorCmdAlt = 0;
-  double _pitchEffectorCmdAlt = 0;
-  double _yawEffectorCmdAlt = 0;
-  double _servoCmd[CFG::aptParams::nEffector];
   int _nEffectors = CFG::aptParams::nEffector;
   int _nRotationalAxes = 3;
   int _nTranslationalAxes = 3;

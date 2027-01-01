@@ -2,6 +2,7 @@
 #include "MSN/MSN.h"
 #include "IMU/IMU.h"
 #include "GPS/GPS.h"
+#include "INS/INS.h"
 #include "NAV/NAV.h"
 #include "GDC/GDC.h"
 #include "APT/APT.h"
@@ -34,11 +35,12 @@ Stream &chooseSerial()
 Stream &serialPort = chooseSerial();
 IMU imu(fcsParams.sampleRate_Hz);
 GPS gps(sampleRateGPS_Hz);
-NAV nav(fcsParams.sampleRate_Hz, imu, gps);
+INS ins(fcsParams.sampleRate_Hz, imu, gps);
+NAV nav(fcsParams.sampleRate_Hz, imu, gps, ins);
 TST tst(fcsParams.sampleRate_Hz);
 MSN msn(fcsParams.sampleRate_Hz, tst, imu);
 GDC gdc(fcsParams.sampleRate_Hz, tst, msn);
-APT apt(fcsParams.sampleRate_Hz, tst, msn, gdc, imu, nav);
+APT apt(fcsParams.sampleRate_Hz, tst, msn, gdc, imu, ins);
 AFC afc(apt);
 
 void setup()
@@ -62,6 +64,8 @@ void setup()
   msn.begin();
   serialPort.println("----- Starting GPS -----");
   gps.begin();
+  serialPort.println("----- Starting INS -----");
+  ins.begin();
   serialPort.println("----- Starting NAV -----");
   nav.begin();
   serialPort.println("----- Starting GDC -----");
@@ -90,11 +94,12 @@ void loop()
     apt.step();
     afc.step();
     gps.step();
-    // nav.step();
+    ins.step();
+    nav.step();
     endTime_ms = millis();
     if (now_ms >= nextSlowTask_ms)
     {
-      printStatusRaw(serialPort, now_ms, endTime_ms, tst, msn, imu, gps, nav, gdc, apt);
+      printStatusRaw(serialPort, now_ms, endTime_ms, tst, msn, imu, gps, ins, gdc, apt);
       nextSlowTask_ms += dtSlow_ms;
     }
     nextTask_ms += dt_ms;

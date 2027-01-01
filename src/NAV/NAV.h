@@ -7,12 +7,13 @@
 #include "../COMMON/include/conversions.hpp"
 #include "../IMU/IMU.h"
 #include "../GPS/GPS.h"
+#include "../INS/INS.h"
 
 class NAV
 {
 public:
     // Constructor
-    NAV(double sampleRate_Hz, IMU &imu, GPS &gps);
+    NAV(double sampleRate_Hz, IMU &imu, GPS &gps, INS &ins);
 
     double sampleRate_Hz;
     double dt_s;
@@ -25,43 +26,10 @@ public:
     void step();
     void predictState();
     void updateState();
-    void posEcef2lla();
-    void velEcef2ned();
-    void velNed2body();
-
-    struct busNAV
-    {
-        double xECEF_ft;
-        double yECEF_ft;
-        double zECEF_ft;
-        double latG_d;
-        double lon_d;
-        double hae_ft;
-        double vxECEF_fps;
-        double vyECEF_fps;
-        double vzECEF_fps;
-        double vN_fps;
-        double vE_fps;
-        double vD_fps;
-        double u_fps2;
-        double v_fps2;
-        double w_fps2;
-        double roll_d;
-        double pitch_d;
-        double yaw_d;
-    };
-
-    struct busEulerRates
-    {
-        double phiDot_dps;
-        double thetaDot_dps;
-        double psiDot_dps;
-    };
-
-    busNAV m_NAV;
 
     IMU &m_IMU_obj;
     GPS &m_GPS_obj;
+    INS &m_INS_obj;
 
 private:
     CMN C;
@@ -69,17 +37,6 @@ private:
     common::Conversions V;
     common::Earth E;
 
-    busEulerRates m_eulerRate, m_eulerRatePrev;
-    double _roll_r, _pitch_r, _sinR, _cosR, _cosP, _tanP, _secP;
-
-    CMN::matrix _ned2ecefMatrix;
-    CMN::matrix _ned2bodyMatrix;
-    CMN::matrix _body2ecefMatrix;
-
-    CMN::matrix _gravityNED_fps2;
-
-    CMN::matrix _vb_fps;
-    CMN::matrix _sf_fps2;
     CMN::matrix _Pmat;
     CMN::matrix _Q;
     CMN::matrix _R;
