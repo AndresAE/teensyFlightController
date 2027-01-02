@@ -9,7 +9,7 @@ public:
     CFG() {}
     struct fcsParams
     {
-        bool useTM_b = true;
+        bool useTM_b = false;
         int serialBaud = 57600;
         int sampleRate_Hz = 100;
         int sampleRateLo_Hz = 100;
@@ -106,12 +106,12 @@ public:
         double xRot_d = 180.0;
         double yRot_d = 0.0;
         double zRot_d = -90.0;
-        double cutoffAx_Hz = 10.0;
-        double cutoffAy_Hz = 10.0;
-        double cutoffAz_Hz = 10.0;
-        double cutoffGx_Hz = 10.0;
-        double cutoffGy_Hz = 10.0;
-        double cutoffGz_Hz = 10.0;
+        double cutoffAx_Hz = 5.0;
+        double cutoffAy_Hz = 5.0;
+        double cutoffAz_Hz = 5.0;
+        double cutoffGx_Hz = 5.0;
+        double cutoffGy_Hz = 5.0;
+        double cutoffGz_Hz = 5.0;
     };
     struct gpsParams
     {
@@ -141,7 +141,7 @@ public:
     struct msnParams
     {
         int takeoffDebounceLimit = 3;
-        float takeoffThreshold_fps2 = 10.0;
+        float takeoffThreshold_fps2 = 5.0;
     };
 
     fcsParams fcsParams_;

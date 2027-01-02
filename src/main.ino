@@ -100,6 +100,7 @@ void loop()
     if (now_ms >= nextSlowTask_ms)
     {
       printStatusRaw(serialPort, now_ms, endTime_ms, tst, msn, imu, gps, ins, gdc, apt);
+      // printStatus(serialPort, now_ms, endTime_ms, tst, msn, imu, gps, ins, gdc, apt);
       nextSlowTask_ms += dtSlow_ms;
     }
     nextTask_ms += dt_ms;

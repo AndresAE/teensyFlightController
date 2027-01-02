@@ -92,6 +92,10 @@ private:
     CMN::matrix _wEI_G_rps = {3, 1, {0, 0, 0}};
     CMN::matrix _wGE_G_rps = {3, 1, {0, 0, 0}};
     CMN::matrix _wBG_B_rps = {3, 1, {0, 0, 0}};
+
+    CMN::matrix _coriolis = {3, 1, {0, 0, 0}};
+    CMN::matrix _transport = {3, 1, {0, 0, 0}};
+    CMN::matrix _fictitious = {3, 1, {0, 0, 0}};
 };
 
 #endif // INS_H

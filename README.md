@@ -46,9 +46,10 @@
 - [x] rename Config->CFG
 - [x] interpolation mapping
 - [ ] test defelctions
-- [ ] quaternion attitude propagation (variant)
 - [x] higher order low pass filter
 - [ ] 6DOF APT
 - [x] Split out AFC
 - [ ] unify mode selection in GDC/TST
 - [x] fix APT antiwindup
+- [ ] split out NAV components
+- [ ] quaternion attitude propagation (variant)

@@ -24,7 +24,7 @@ def open_serial(port="COM5", baud=57600):
 # ============================================================
 
 HEADER = b'\xAB\xCD'
-STRUCT_FORMAT = "<d bb 9d 11d H"  # "<d bb 17d bb 11d H"
+STRUCT_FORMAT = "<d b b 9d 10d b b 4d 7d H"
 STRUCT_SIZE = struct.calcsize(STRUCT_FORMAT)
 
 
@@ -119,8 +119,7 @@ history = {
 
 
 def append_packet(timestamp, pkt):
-    # Unpack according to STRUCT_FORMAT: "<d bb 9d 11d H"
-    # pkt: met_s, stp_ms, phs, ax, ay, az, gx, gy, gz, roll, pitch, yaw, [11 unused], crc
+    # Header is read separately. This tuple follows the remaining packed busTM fields.
     met_s = pkt[0]
     stp_ms = pkt[1]
     phs = pkt[2]
@@ -133,12 +132,10 @@ def append_packet(timestamp, pkt):
     roll_d = pkt[9]
     pitch_d = pkt[10]
     yaw_d = pkt[11]
-    eff0 = pkt[19]
-    eff1 = pkt[20]
-    eff2 = pkt[21]
-    eff3 = pkt[22]
-    # pkt[12:23] are the 11 unused doubles
-    # pkt[23] is the CRC
+    eff0 = pkt[31]
+    eff1 = pkt[32]
+    eff2 = pkt[33]
+    eff3 = pkt[34]
 
     history["t"].append(timestamp)
     history["ax"].append(ax_fps2)

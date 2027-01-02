@@ -49,8 +49,8 @@ void IMU::begin()
   _filterAy.resetHist(m_StatesRaw.specificForceY_fps2);
   _filterAz.resetHist(m_StatesRaw.specificForceZ_fps2);
   _filterGx.resetHist(m_StatesRaw.angularRateX_dps);
-  _filterGx.resetHist(m_StatesRaw.angularRateY_dps);
-  _filterGx.resetHist(m_StatesRaw.angularRateZ_dps);
+  _filterGy.resetHist(m_StatesRaw.angularRateY_dps);
+  _filterGz.resetHist(m_StatesRaw.angularRateZ_dps);
 
   m_IMU = m_StatesRaw;
 }
@@ -78,9 +78,9 @@ void IMU::processStatesRaw()
       static_cast<double>(_gxRaw) * imuParams.gyro_LSB,
       static_cast<double>(_gyRaw) * imuParams.gyro_LSB,
       static_cast<double>(_gzRaw) * imuParams.gyro_LSB,
-      static_cast<double>(_axRaw) * imuParams.accel_LSB,
-      static_cast<double>(_ayRaw) * imuParams.accel_LSB,
-      static_cast<double>(_azRaw) * imuParams.accel_LSB};
+      V.mps2fps(static_cast<double>(_axRaw) * imuParams.accel_LSB),
+      V.mps2fps(static_cast<double>(_ayRaw) * imuParams.accel_LSB),
+      V.mps2fps(static_cast<double>(_azRaw) * imuParams.accel_LSB)};
 }
 
 void IMU::rotateRaw()
