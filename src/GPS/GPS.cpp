@@ -8,7 +8,8 @@ namespace
   {
     const double cutoff_radps =
         2.0 * common::Conversions::_PI * cutoff_Hz;
-    filter.num[0] = cutoff_radps;
+    filter.num[0] = 0.0;
+    filter.num[1] = cutoff_radps;
     filter.den[0] = cutoff_radps;
     filter.den[1] = 1.0;
     filter.init();
@@ -47,9 +48,6 @@ void GPS::begin()
   delay(gpsParams.boot_time_ms);
 
   processInputs();
-  _ecef_prev[0] = m_GPS.ecef_ft.x_ft;
-  _ecef_prev[1] = m_GPS.ecef_ft.y_ft;
-  _ecef_prev[2] = m_GPS.ecef_ft.z_ft;
   _timeStampPrev_s = m_GPS.timeStamp_s;
 }
 
@@ -61,17 +59,12 @@ void GPS::step()
 
   if (gpsGood_b && (m_GPS.timeStamp_s - _timeStampPrev_s) > 0.0)
   {
-    m_vECEF.x_fps = _filterVx.step(
-        (m_GPS.ecef_ft.x_ft - _ecef_prev[0]) / dt_s);
-    m_vECEF.y_fps = _filterVy.step(
-        (m_GPS.ecef_ft.y_ft - _ecef_prev[1]) / dt_s);
-    m_vECEF.z_fps = _filterVz.step(
-        (m_GPS.ecef_ft.z_ft - _ecef_prev[2]) / dt_s);
+    m_vECEF.x_fps = _filterVx.step(m_GPS.ecef_ft.x_ft);
+    m_vECEF.y_fps = _filterVy.step(m_GPS.ecef_ft.y_ft);
+    m_vECEF.z_fps = _filterVz.step(m_GPS.ecef_ft.z_ft);
     _velocityValid_b = true;
   }
-  _ecef_prev[0] = m_GPS.ecef_ft.x_ft;
-  _ecef_prev[1] = m_GPS.ecef_ft.y_ft;
-  _ecef_prev[2] = m_GPS.ecef_ft.z_ft;
+
   _timeStampPrev_s = m_GPS.timeStamp_s;
 }
 

@@ -5,7 +5,7 @@ from datetime import datetime
 # --- packet format ---
 # The reader consumes the 2-byte header separately; this is the remaining packed busTM.
 HEADER = b'\xAB\xCD'
-STRUCT_FORMAT = "<d b b 9d 10d b b 4d 7d H"
+STRUCT_FORMAT = "<d b b 9d 10d b b 9d 4d 7d H"
 STRUCT_SIZE = struct.calcsize(STRUCT_FORMAT)
 
 ser = serial.Serial("COM3", 57600, timeout=5)

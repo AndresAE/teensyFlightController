@@ -101,7 +101,6 @@ private:
     double _min;
     double _decimal;
     double _timeStampPrev_s = 0.0;
-    double _ecef_prev[3] = {0.0, 0.0, 0.0};
     bool _velocityValid_b = false;
 
     const CFG::gpsParams &gpsParams;

@@ -54,6 +54,19 @@ struct __attribute__((packed)) busGpsTM
     int8_t nSatellites;
 };
 
+struct __attribute__((packed)) busInsTM
+{
+    double latG_d;
+    double lon_d;
+    double hae_ft;
+    double vN_fps;
+    double vE_fps;
+    double vD_fps;
+    double roll_d;
+    double pitch_d;
+    double yaw_d;
+};
+
 struct __attribute__((packed)) busGdcTM
 {
     double pbC_dps;
@@ -77,6 +90,7 @@ struct __attribute__((packed)) busTM
     struct busMsnTM msnTM;
     struct busImuTM imuTM;
     struct busGpsTM gpsTM;
+    struct busInsTM insTM;
     struct busGdcTM gdcTM;
     struct busAptTM aptTM;
     uint16_t crc;

@@ -24,7 +24,7 @@ def open_serial(port="COM5", baud=57600):
 # ============================================================
 
 HEADER = b'\xAB\xCD'
-STRUCT_FORMAT = "<d b b 9d 10d b b 4d 7d H"
+STRUCT_FORMAT = "<d b b 9d 10d b b 9d 4d 7d H"
 STRUCT_SIZE = struct.calcsize(STRUCT_FORMAT)
 
 
@@ -132,10 +132,10 @@ def append_packet(timestamp, pkt):
     roll_d = pkt[9]
     pitch_d = pkt[10]
     yaw_d = pkt[11]
-    eff0 = pkt[31]
-    eff1 = pkt[32]
-    eff2 = pkt[33]
-    eff3 = pkt[34]
+    eff0 = pkt[40]
+    eff1 = pkt[41]
+    eff2 = pkt[42]
+    eff3 = pkt[43]
 
     history["t"].append(timestamp)
     history["ax"].append(ax_fps2)

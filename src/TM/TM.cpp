@@ -217,6 +217,15 @@ void printStatusRaw(Stream &serialPort, int now_ms, int endTime_ms, TST &tst, MS
     tmOut.gpsTM.hdop = gps.m_GPS.hdop;
     tmOut.gpsTM.pdop = gps.m_GPS.pdop;
     tmOut.gpsTM.vdop = gps.m_GPS.vdop;
+    tmOut.insTM.latG_d = ins.m_INS.latG_d;
+    tmOut.insTM.lon_d = ins.m_INS.lon_d;
+    tmOut.insTM.hae_ft = ins.m_INS.hae_ft;
+    tmOut.insTM.vN_fps = ins.m_INS.vN_fps;
+    tmOut.insTM.vE_fps = ins.m_INS.vE_fps;
+    tmOut.insTM.vD_fps = ins.m_INS.vD_fps;
+    tmOut.insTM.roll_d = ins.m_INS.roll_d;
+    tmOut.insTM.pitch_d = ins.m_INS.pitch_d;
+    tmOut.insTM.yaw_d = ins.m_INS.yaw_d;
     tmOut.gdcTM.pbC_dps = gdc.m_GDC.rollRateCmd_dps;
     tmOut.gdcTM.nyC_B_fps2 = gdc.m_GDC.nyCmd_B_fps2;
     tmOut.gdcTM.nzC_B_fps2 = gdc.m_GDC.nzCmd_B_fps2;

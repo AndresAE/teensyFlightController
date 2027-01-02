@@ -118,7 +118,7 @@ public:
         int gps_baud = 9600;
         int boot_time_ms = 2000;
         double dt_gps_s = 0.25;
-        double cutoff_Hz = 5.0;
+        double cutoff_Hz = 1.0;
         int min_satellites = 6;
         double max_hdop = 1.5;
     };
